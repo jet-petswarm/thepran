@@ -8,6 +8,7 @@
 
     กด RightShift หรือปุ่ม "J" เพื่อ ซ่อน/แสดง เมนู
 
+    v38.19: เลื่อนดูหัวข้อเมนูได้ / ฆ่า Monk อัตโนมัติ / แท็บ jet (ออโต้ยาวๆ + ตารางวัน + ฟื้นเลือด) / ใช้อาวุธจาก ตั้งค่า > เลือกอุปกรณ์เอง
     v38.18: ออโต้บอสตีรัวไม่ต้องติด (Preta ห่าง/ใต้ขา ก็ตี) / เจอ pop, pop-goon, Nadia = วิ่งหนี + โหวตออกรัวๆ จนออก / ออโต้สกิลดาบ (skillx>skillc>skill กดทีละปุ่ม) + ออโต้สกิลปืน (ผีลอย = ล็อก Aimbot) + กรอบแดงที่ปุ่ม / ออโต้ขุดหิน + ฆ่าผี (ใหม่) + กันติดหิน
     v38.18c: ทุกโหมดออโต้ (สัตว์/หิน/ผี/ขุดสมบัติ/ขุดหิน+ฆ่าผี ฯลฯ) เจอโจรป่า (bandit) เกิด = ทิ้งงานไปตีโจรก่อน ตีเสร็จกลับมาทำต่อ (สวิตช์ "ตีโจร Forest Bandit ด้วย" ใช้ร่วมกันทุกโหมด)
     v38.18b: ออโต้นอน: กดปุ่มนอนครั้งเดียวแล้วดูว่าติดไหม (ปุ่มเปลี่ยน/ตัวนั่ง/ล็อก) ติดแล้วไม่กดซ้ำ รอ 10 วิ + ตรวจผีตลอด ผีหายปุ๊บปลุกตัวแล้วลงไปล่าสัตว์ทันที / ไม่ติดค่อยกดใหม่ (ห่าง 4 วิ)
@@ -183,6 +184,10 @@ local Settings = {
     UseButtons = true,   -- ถืออาวุธ + ตีอัตโนมัติ
     HuntNames  = { "deer", "boar" },   -- สัตว์ที่ออโต้จะล่า
     DodgeGhost = true,   -- ลอยหลบผีอัตโนมัติ
+    KillMonk = false,    -- ฆ่า Monk อัตโนมัติ (ชื่อมีคำว่า monk)
+    JetFarm = "boulder", JetRecover = true, JetLowHp = 100, JetResumeHp = 200,   -- jet: ออโต้ยาวๆ
+    JetHitAnimal = true, JetHitSpirit = true, JetHitGiant = true, JetHitZombie = true,
+    JetSchedule = false, JetDayA = 5, JetDayB = 10, JetFarm1 = "boulder", JetFarm2 = "treasure", JetAfter = "stop",
     AutoPlay   = true,   -- ออโต้เล่น (ทำงานเฉพาะในแมพหลัก)
     PlayMode   = "NIGHTMARE", -- โหมดที่ออโต้เล่นจะเลือก: EASY / NORMAL / HARD / NIGHTMARE
     PlayDelay  = 3,      -- รอกี่วินาทีระหว่างเลือกโหมดติดกับ Play
@@ -247,8 +252,8 @@ local Auto = {
 }
 
 -- โหมดที่ต้องถือดาบ/ฟาด/หันหน้าใส่เป้า
-local FightModes = { animal = true, boulder = true, huntghost = true, ghost = true, boulderghost = true, boulderkill = true }
-local SwordModes = { animal = true, huntghost = true, ghost = true, boss = true }
+local FightModes = { animal = true, boulder = true, huntghost = true, ghost = true, boulderghost = true, boulderkill = true, jetfight = true }
+local SwordModes = { animal = true, huntghost = true, ghost = true, boss = true, jetfight = true }
 -- ออโต้บอส: เก็บทุกอย่างไว้ในตารางเดียว  (FightModes.boss เปิด/ปิดเองตามว่ามีเป้าหมายไหม)
 local Boss = { state = nil, list = {}, t = 0, aimInst = nil, line = "" }
 
@@ -602,17 +607,18 @@ local Sidebar = new("Frame", {
 
 -- แถบไฮไลต์แท็บ (เลื่อนไปหาแท็บที่เลือก)
 local Indicator = new("Frame", {
-    Parent = Sidebar, Position = UDim2.fromOffset(10, 12), Size = UDim2.new(1, -20, 0, 36),
+    Position = UDim2.fromOffset(10, 12), Size = UDim2.new(1, -20, 0, 32),
     BackgroundColor3 = C.white, BorderSizePixel = 0, ZIndex = 1,
 }, { corner(10) })
 gradient(Indicator, C.accent, C.accent2, 0)
 
-local TabList = new("Frame", {
-    Parent = Sidebar, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2,
-}, {
-    pad(10, 12, 10, 10),
-    new("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}),
+-- v38.19: รายการหัวข้อใหญ่เลื่อนได้ (ไม่ล้นกรอบ)
+local TabList = new("ScrollingFrame", {
+    Parent = Sidebar, Size = UDim2.new(1, 0, 1, -40), BackgroundTransparency = 1, BorderSizePixel = 0,
+    ScrollBarThickness = 3, ScrollBarImageColor3 = C.accent, ScrollingDirection = Enum.ScrollingDirection.Y,
+    CanvasSize = UDim2.fromOffset(0, 0), ZIndex = 2,
 })
+Indicator.Parent = TabList
 
 new("TextLabel", {
     Parent = Sidebar, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1),
@@ -672,7 +678,7 @@ local function selectTab(name)
     end
 
     local order = TabOrder[name] or 1
-    tween(Indicator, first and 0 or 0.38, {Position = UDim2.fromOffset(10, 12 + (order - 1) * 42)}, Enum.EasingStyle.Back)
+    tween(Indicator, first and 0 or 0.38, {Position = UDim2.fromOffset(10, 12 + (order - 1) * 38)}, Enum.EasingStyle.Back)
 
     local w = PageWraps[name]
     if w then
@@ -687,7 +693,8 @@ local function createTab(name, order)
     TabOrder[name] = order
     local btn = new("TextButton", {
         Parent = TabList,
-        Size = UDim2.new(1, 0, 0, 32),
+        Position = UDim2.fromOffset(10, 12 + (order - 1) * 38),
+        Size = UDim2.new(1, -20, 0, 32),
         BackgroundTransparency = 1,
         Text = name,
         Font = FONT_BOLD,
@@ -698,6 +705,7 @@ local function createTab(name, order)
         ZIndex = 3,
     })
     TabButtons[name] = btn
+    TabList.CanvasSize = UDim2.fromOffset(0, math.max(TabList.CanvasSize.Y.Offset, 12 + order * 38 + 4))
     connect(btn.MouseEnter, function()
         if CurrentTab ~= name then tween(btn, 0.15, {TextColor3 = C.text}) end
     end)
@@ -1070,6 +1078,7 @@ Dig.log, Dig.n, Dig.curIdx = {}, 0, nil          -- รายการทุก�
 -- กำลังอยู่ในช่วง "ขุดสมบัติ" ไหม (โหมดหาสมบัติ หรือ ขุดสมบัติ+ล่าผี ตอนที่ยังไม่มีผี)
 function Auto.Digging()
     local m = Lobby.Mode()
+    if Auto.TargetKind == "monk" then return false end
     return (m == "treasure" and Auto.TargetKind ~= "bandit") or (m == "digghost" and Auto.TargetKind ~= "ghost" and Auto.TargetKind ~= "bandit")
 end
 
@@ -2293,7 +2302,7 @@ task.spawn(function()
         local mode = Lobby.Mode()
         local char = LocalPlayer.Character
         local hum = getHumanoid()
-        if Settings.UseButtons and (FightModes[mode] or mode == "treasure" or mode == "digghost" or mode == "boss") and char and hum and hum.Health > 0 then
+        if (Settings.UseButtons or Auto.Jet) and (FightModes[mode] or mode == "treasure" or mode == "digghost" or mode == "boss") and char and hum and hum.Health > 0 then
             -- ขุดหิน/ขุดหิน+ล่อผี = พิกแอ็ก   หาสมบัติ = ที่ขุดอันที่ 2   ที่เหลือ = มีด
             local digging = Auto.Digging()
             local pickMode = digging or ((mode == "boulder" or mode == "boulderghost" or mode == "boulderkill") and Auto.TargetKind == nil)
@@ -2308,7 +2317,7 @@ task.spawn(function()
                     if gunBoss then wanted = GearAPI.toolFor("gun")
                     else wanted = GearAPI.toolFor("boss2") end
                 elseif k == "ghost" or k == "bandit" then wanted = GearAPI.toolFor("ghost")
-                elseif k == "animal" then wanted = wantedTool(true) end
+                elseif k == "animal" or k == "monk" then wanted = wantedTool(true) end
             else
                 wanted = wantedTool(not pickMode, digging)
                 if Auto.TargetKind == "bandit" then wanted = GearAPI.toolFor("ghost") or wanted end   -- ตีโจร = ดาบผี (เหมือนออโต้บอส)
@@ -2317,6 +2326,7 @@ task.spawn(function()
                 local g = GearAPI.toolFor("gun")
                 if g then wanted = g end   -- ผีลอย/บิน = ถือปืนยิง
             end
+            if Auto.TargetKind == "monk" then wanted = wantedTool(true) end   -- Monk = อาวุธตีที่เลือกไว้
             local holding = char:FindFirstChildOfClass("Tool")
             if mode == "boss" and not Auto.TargetKind and not recovering then
                 Auto.Warn = nil   -- รอ/ไม่มีเป้าหมาย: ไม่ต้องสลับอาวุธ
@@ -3172,6 +3182,66 @@ function Boss.findBandits()
     return out
 end
 
+-- Monk: โมเดลที่มี Humanoid ชื่อตัวเอง (หรือโฟลเดอร์ชั้นบน) มีคำว่า monk ไม่นับผู้เล่น  แคช 0.3 วิ
+Boss.monkT, Boss.monkList = 0, {}
+function Boss.findMonks()
+    local now = os.clock()
+    if now - Boss.monkT < 0.3 then return Boss.monkList end
+    Boss.monkT = now
+    local out, seen = {}, {}
+    for h in pairs(WS.Hum) do
+        local m = h.Parent
+        if m and m.Parent and not seen[m] and m:IsDescendantOf(workspace) and not Players:GetPlayerFromCharacter(m) then
+            seen[m] = true
+            local hit = m.Name:lower():find("monk", 1, true)
+                or (m.Parent:IsA("Folder") and m.Parent.Name:lower():find("monk", 1, true))
+            local bl = Blacklist[m]
+            if hit and posOf(m) and not (bl and now < bl) then
+                local hp = healthOf(m)
+                if not (hp and hp <= 0) then table.insert(out, m) end
+            end
+        end
+    end
+    Boss.monkList = out
+    return out
+end
+
+-- jet ช่วงฟื้นเลือด: เลือกเป้าที่ใกล้สุดจากชนิดที่เปิดไว้  คืน (รายการ, ชนิด)
+Auto.zombieNames = { "zombie" }
+function Auto.jetTargets(origin)
+    local all, kindOf = {}, {}
+    local now = os.clock()
+    local function add(m, kind)
+        if kindOf[m] or not posOf(m) then return end
+        local bl = Blacklist[m]
+        if bl and now < bl then return end
+        local h = healthOf(m)
+        if h and h <= 0 then return end
+        kindOf[m] = kind
+        table.insert(all, m)
+    end
+    for _, m in ipairs(findKillGhosts()) do
+        local giant = m.Name:lower():find("giant", 1, true) or (m.Parent and m.Parent.Name:lower():find("giant", 1, true))
+        if (giant and Settings.JetHitGiant) or (not giant and Settings.JetHitSpirit) then add(m, "ghost") end
+    end
+    if Settings.JetHitZombie then
+        for _, m in ipairs(scanNamed(Auto.zombieNames)) do add(m, "ghost") end
+    end
+    if Settings.JetHitAnimal then
+        for _, m in ipairs(getEntities("animal")) do
+            local ok = #Settings.HuntNames == 0
+            local n = m.Name:lower()
+            for _, hn in ipairs(Settings.HuntNames) do
+                if n:find(hn, 1, true) then ok = true break end
+            end
+            if ok then add(m, "animal") end
+        end
+    end
+    local best = nearestFiltered(all, origin)
+    if not best then return {}, nil end
+    return { best }, kindOf[best]
+end
+
 function Boss.decide()
     local day = Boss.getDay()
     local bl = Boss.find()
@@ -3962,9 +4032,11 @@ task.spawn(function()
         local fightGhost = (fmode == "huntghost" or fmode == "ghost" or fmode == "digghost" or fmode == "boulderkill" or (fmode == "boss" and Boss.state == "ghost"))
         local lureMode = (fmode == "boulderghost")
         local bossMode = (fmode == "boss")
-        local hpFlee = bossMode or ((fightGhost or lureMode) and Settings.HideLowHp)
+        local hpFlee = bossMode or ((fightGhost or lureMode) and Settings.HideLowHp and not Auto.Jet)
         local popFlee = (Settings.ExitOnPop and Settings.PopFlee ~= false and Boss.ExitVote and Boss.ExitVote.popAlive()) and true or false
-        if not ((Settings.DodgeGhost or hpFlee or popFlee) and root and hum and hum.Health > 0 and not Lobby.Is()) then
+        -- jet ฟื้นเลือด / กำลังฆ่า Monk = ไม่วิ่งหนี (ยกเว้นหนี pop)
+        local mustFight = (fmode == "jetfight" or Auto.MonkNow) and not popFlee
+        if mustFight or not ((Settings.DodgeGhost or hpFlee or popFlee) and root and hum and hum.Health > 0 and not Lobby.Is()) then
             Dodge.on, Dodge.lowHp, HpHiding = false, false, false
             Auto.Recovering, Dodge.circle = false, nil
             Dodge.dir = Vector3.zero
@@ -4145,7 +4217,7 @@ floorConn = game:GetService("RunService").Heartbeat:Connect(function(dt)
         if flat <= 30 then
             if mode == "animal" or (SwordModes[mode] and Auto.TargetKind == "animal") then
                 goal, lock = math.max(target.Y - height, Floor.ground - 0.3), true   -- ไม่ให้จมลงต่ำกว่าพื้นจริง
-            elseif (mode == "boulder" or mode == "boulderghost") and Auto.TargetKind ~= "bandit" then
+            elseif (mode == "boulder" or mode == "boulderghost") and Auto.TargetKind ~= "bandit" and Auto.TargetKind ~= "monk" then
                 local half = Auto.TargetHalf or 3
                 local stand = Floor.ground + height
                 local y = math.clamp(stand, target.Y - half, target.Y + half)
@@ -4206,6 +4278,9 @@ task.spawn(function()
         if mode ~= "digghost" then FightModes.digghost = nil end
         if mode ~= "boss" then FightModes.boss = nil end
         if mode ~= "treasure" then FightModes.treasure = nil end
+        if mode ~= "jetidle" then FightModes.jetidle = nil end
+        -- v38.19: มี Monk = หยุดทุกอย่างไปฆ่าก่อน
+        Auto.MonkNow = (mode ~= nil and (Settings.KillMonk or Auto.Jet) and #Boss.findMonks() > 0) or false
         Boss.aimInst = nil
         if mode ~= "boulder" and mode ~= "boulderghost" and mode ~= "boulderkill" then
             Mine.inst, Mine.arrived, Mine.visited = nil, nil, {}
@@ -4218,7 +4293,7 @@ task.spawn(function()
             Auto.CurSpeed = nil
             Auto.Warn = nil
             setAutoStatus((Lobby.Is() and Settings.AutoPlay and Lobby.status) or "ออโต้: ปิด")
-        elseif mode == "boulderghost" then
+        elseif mode == "boulderghost" and not Auto.MonkNow then
             -- จัดการแยกเป็นลูปของตัวเอง ดูด้านล่างหลัง Unload (ขุดหิน + ล่อผีมารวมแล้วหนีไปขุดไกล ๆ)
         else
             local root, hum = getRoot(), getHumanoid()
@@ -4237,7 +4312,7 @@ task.spawn(function()
                     if #g > 0 then list, kind = g, "ghost" end
                 end
                 -- ทุกโหมดออโต้ (ยกเว้นออโต้บอสที่จัดลำดับเอง): โจรป่าเกิดเมื่อไหร่ ทิ้งงานไปตีโจรก่อน หมดแล้วกลับมาทำต่อ
-                if mode ~= "boss" and Settings.BossBandit ~= false then
+                if mode ~= "boss" and (mode ~= "jetidle" or Auto.Jet) and Settings.BossBandit ~= false then
                     local bd = Boss.findBandits()
                     if #bd > 0 then list, kind = bd, "bandit" end
                 end
@@ -4251,17 +4326,18 @@ task.spawn(function()
                         if bk == "stop" then Auto.StopRequest = true end
                     end
                 end
+                if Auto.MonkNow then list, kind = Boss.findMonks(), "monk" end
                 -- ออโต้นอน: ผีเกิด → ไม่ตีผี ไม่ตีอะไรเลย ไปขึ้นห้างนอน
                 local sleeping = false
                 local sleepDay = Boss.getDay()
-                if mode == "boss" and Settings.AutoSleep and (not sleepDay or sleepDay < (Settings.SleepUntilDay or 5))
+                if mode == "boss" and not Auto.MonkNow and Settings.AutoSleep and (not sleepDay or sleepDay < (Settings.SleepUntilDay or 5))
                     and #findKillGhosts() > 0 then
                     sleeping = true
                     list, kind = {}, nil
                     Boss.state = "sleep"
                 end
                 if not sleeping and Boss.sl and (Boss.sl.tookAt or Boss.sl.pressAt) then Boss.sleepReset() end   -- ผีหายแล้ว: ปลุกตัว ลงไปล่าสัตว์
-                local digMode = (mode == "treasure" and kind ~= "bandit") or (mode == "digghost" and kind ~= "ghost" and kind ~= "bandit")
+                local digMode = kind ~= "monk" and ((mode == "treasure" and kind ~= "bandit") or (mode == "digghost" and kind ~= "ghost" and kind ~= "bandit"))
                 if digMode then
                     -- เอาเฉพาะ DigSite ที่ยังไม่เสร็จ (กดครบรอบ/ถูกลบ/ถูกซ่อน/ปุ่มไม่โผล่ใหม่ → ข้ามไปอันอื่นเอง)
                     list = {}
@@ -4280,6 +4356,10 @@ task.spawn(function()
                     end
                 elseif list then
                     -- (ขุดสมบัติ+ล่าผี ตอนมีผี: ตั้ง list ผีไว้แล้วข้างบน)
+                elseif mode == "jetfight" then
+                    list, kind = Auto.jetTargets(root.Position)
+                elseif mode == "jetidle" then
+                    list = {}
                 elseif mode == "boulder" or mode == "boulderkill" then
                     list = getEntities("boulder")
                 elseif mode == "ghost" then
@@ -4297,8 +4377,9 @@ task.spawn(function()
                 end
                 Auto.TargetKind = kind
                 if mode == "boulderkill" and kind ~= nil then Mine.arrived = nil end   -- ฆ่าผีเสร็จแล้วค่อยจับเวลาวนหินใหม่
-                FightModes.digghost = (mode == "digghost" and (kind == "ghost" or kind == "bandit")) or nil
-                FightModes.treasure = (mode == "treasure" and kind == "bandit") or nil
+                FightModes.digghost = (mode == "digghost" and (kind == "ghost" or kind == "bandit" or kind == "monk")) or nil
+                FightModes.treasure = (mode == "treasure" and (kind == "bandit" or kind == "monk")) or nil
+                FightModes.jetidle = (mode == "jetidle" and kind ~= nil) or nil
                 FightModes.boss = (mode == "boss" and kind ~= nil) or nil
                 if kind == "animal" and #Settings.HuntNames > 0 then
                     local filtered = {}
@@ -4321,7 +4402,7 @@ task.spawn(function()
                     end
                     list = alive
                 end
-                if Settings.DodgeGhost and #Dodge.bandits > 0 and kind ~= "bandit" then
+                if Settings.DodgeGhost and #Dodge.bandits > 0 and kind ~= "bandit" and kind ~= "monk" and mode ~= "jetfight" then
                     local safe = {}
                     for _, inst in ipairs(list) do
                         local p = posOf(inst)
@@ -4359,9 +4440,9 @@ task.spawn(function()
                         if dist and dist <= 5.5 then
                             if (p - Track.lastPos).Magnitude > 0.5 then
                                 Track.lastPos, Track.lastMove = p, now
-                            elseif now - Track.lastMove > ((kind == "ghost" or kind == "bandit") and 8 or 2)
+                            elseif now - Track.lastMove > ((kind == "ghost" or kind == "bandit" or kind == "monk") and 8 or 2)
                                 and (kind == "animal" or hp ~= nil) then
-                                Blacklist[target] = now + ((kind == "ghost" or kind == "bandit") and 20 or 30)
+                                Blacklist[target] = now + ((kind == "ghost" or kind == "bandit" or kind == "monk") and 20 or 30)
                                 Track.inst = nil
                                 retarget = true
                             end
@@ -4482,7 +4563,7 @@ task.spawn(function()
                     end
 
                     local label = (digMode and "กล่องสมบัติ")
-                        or (kind == "boss" and (Auto.BossGun and "บอส(ปืน)" or "บอส(ดาบ)")) or (kind == "ghost" and "ผี") or (kind == "bandit" and "โจร") or (kind == "animal" and "สัตว์") or "หิน"
+                        or (kind == "boss" and (Auto.BossGun and "บอส(ปืน)" or "บอส(ดาบ)")) or (kind == "ghost" and "ผี") or (kind == "monk" and "Monk") or (kind == "bandit" and "โจร") or (kind == "animal" and "สัตว์") or "หิน"
                     local hpTxt = ""
                     if mode == "huntghost" or mode == "ghost" or mode == "digghost" or mode == "boulderkill" or mode == "boss" then
                         local h = getHumanoid()
@@ -4651,7 +4732,7 @@ end
 task.spawn(function()
     while Running do
         task.wait(0.1)
-        if Lobby.Mode() ~= "boulderghost" then
+        if Lobby.Mode() ~= "boulderghost" or Auto.MonkNow then
             Lure.state, Lure.center, Lure.rock = "mine", nil, nil
         else
             local root, hum = getRoot(), getHumanoid()
@@ -6557,6 +6638,112 @@ AutoToggles.boulderghost = Toggle(AutoPage, "ออโต้ขุดหิน +
     setAutoMode("boulderghost", v)
 end, "auto_boulderghost")
 
+Section(AutoPage, "Monk")
+Toggle(AutoPage, "ฆ่า Monk อัตโนมัติ", "เจอตัวที่ชื่อมีคำว่า Monk = หยุดขุด/หยุดทุกอย่างไปฆ่าก่อน ด้วยอาวุธตีที่เลือกใน ตั้งค่า > เลือกอุปกรณ์เอง", false, function(v)
+    Settings.KillMonk = v
+end, "kill_monk")
+
+-- ===================== JET (เห็นเฉพาะชื่อ CheckAfkBy_jet) =====================
+if LocalPlayer.Name == "CheckAfkBy_jet" then
+    local page = createTab("jet", 9)
+    local FARM = { { "ghost", "ฟาร์มผี" }, { "treasure", "ฟาร์มสมบัติ" }, { "boulder", "ฟาร์มหิน" } }
+    local function toggle(text, desc, field, key)
+        Toggle(page, text, desc, Settings[field], function(v) Settings[field] = v end, key)
+    end
+    local function number(text, desc, field, min, max, key)
+        NumberBox(page, text, desc, Settings[field], min, max, function(n) Settings[field] = math.floor(n) end, key)
+    end
+    local function choose(text, desc, options, field, key)
+        Segmented(page, text, desc, options, Settings[field], function(v) Settings[field] = v end, key)
+    end
+
+    Section(page, "ออโต้ยาวๆ")
+    InfoBox(page, 118, "ฟาร์มผี / สมบัติ / หิน แบบยาว ๆ\n• ฟาร์มสมบัติ/หิน: ไม่ไล่ตีผีหรือสัตว์\n• เลือดต่ำ: ถืออาวุธตีไปตีเป้าที่เลือก จนเลือดถึงค่าที่ตั้ง แล้วกลับมาฟาร์ม\n• เจอ Monk: หยุดทุกอย่างไปฆ่าก่อน")
+    local status = InfoBox(page, 58, "jet: ปิด")
+    AutoToggles.jet = Toggle(page, "ออโต้ยาวๆ", "เปิดอันนี้จะปิดออโต้เดินอันอื่น", false, function(v)
+        if v then
+            for m, t in pairs(AutoToggles) do
+                if m ~= "jet" and t.Get() then t.Set(false, true) end
+            end
+        elseif Auto.Jet then   -- เฉพาะตอน jet ทำงานอยู่ (กันไปปิดออโต้อื่นตอนโหลดค่าที่เซฟ)
+            Auto.Jet = nil
+            setAutoMode(Auto.Mode, false)
+        end
+    end, "jet_on")
+    choose("ฟาร์มอะไร", "ใช้ตอนปิดตารางวัน", FARM, "JetFarm", "jet_farm")
+
+    Section(page, "เลือดต่ำ → ไปตี")
+    toggle("เปิดระบบเลือดต่ำไปตี", "ปิด = ไม่สลับไปตีผี/สัตว์เพราะเลือดต่ำ", "JetRecover", "jet_recover")
+    number("เลือดเหลือเท่านี้ไปตี", "ถึงค่านี้หรือน้อยกว่า", "JetLowHp", 1, 100000, "jet_low")
+    number("เลือดถึงเท่านี้กลับไปฟาร์ม", "ไม่เกินเลือดสูงสุดของตัวละคร", "JetResumeHp", 2, 100000, "jet_resume")
+    toggle("ตีสัตว์", "ตามรายชื่อใน ตั้งค่า > สัตว์ที่ล่า", "JetHitAnimal", "jet_animal")
+    toggle("ตี Spirit", "", "JetHitSpirit", "jet_spirit")
+    toggle("ตี Giant Spirit", "", "JetHitGiant", "jet_giant")
+    toggle("ตี Zombie", "", "JetHitZombie", "jet_zombie")
+
+    Section(page, "ตารางวัน")
+    toggle("ใช้ตารางวัน", "สลับฟาร์มตามวันในเกม", "JetSchedule", "jet_sched")
+    number("ช่วง 1: ถึงวันที่", "วันที่ 1 ถึงวันนี้", "JetDayA", 1, 999, "jet_day_a")
+    choose("ช่วง 1 ฟาร์ม", "", FARM, "JetFarm1", "jet_farm1")
+    number("ช่วง 2: ถึงวันที่", "ต่อจากช่วง 1 จนถึงวันนี้", "JetDayB", 1, 999, "jet_day_b")
+    choose("ช่วง 2 ฟาร์ม", "", FARM, "JetFarm2", "jet_farm2")
+    choose("เลยช่วง 2 แล้ว", "", { { "stop", "หยุดฟาร์ม" }, { "keep", "ฟาร์มแบบช่วง 2 ต่อ" } }, "JetAfter", "jet_after")
+
+    local NAMES = { ghost = "ฟาร์มผี", treasure = "ฟาร์มสมบัติ", boulder = "ฟาร์มหิน", jetfight = "เลือดต่ำ: ไปตีฟื้นเลือด", jetidle = "เลยวันที่ตั้งไว้: หยุดฟาร์ม" }
+    local low = false
+    task.spawn(function()
+        while Running do
+            task.wait(0.2)
+            if AutoToggles.jet.Get() then
+                Auto.Jet = true
+                local hum = getHumanoid()
+                if hum and hum.Health > 0 and Settings.JetRecover then
+                    local thr = Settings.JetLowHp
+                    if thr >= hum.MaxHealth then thr = hum.MaxHealth * 0.5 end
+                    local resume = math.max(math.min(Settings.JetResumeHp, hum.MaxHealth - 0.5), thr + 1)
+                    if hum.Health <= thr then low = true elseif hum.Health >= resume then low = false end
+                else
+                    low = false
+                end
+                local mode, day = Settings.JetFarm, nil
+                if Settings.JetSchedule then
+                    day = Boss.getDay()
+                    if not day or day <= Settings.JetDayA then
+                        mode = Settings.JetFarm1
+                    elseif day <= Settings.JetDayB or Settings.JetAfter == "keep" then
+                        mode = Settings.JetFarm2
+                    else
+                        mode = "jetidle"
+                    end
+                end
+                if low then mode = "jetfight" end
+                Auto.Mode = mode
+                status.Text = "jet: " .. (NAMES[mode] or mode)
+                    .. (Settings.JetSchedule and ("\nวันที่ " .. tostring(day or "อ่านไม่ได้ (ใช้ช่วง 1)")) or "")
+                    .. (Auto.MonkNow and "\nเจอ Monk กำลังไปฆ่า" or "")
+            else
+                Auto.Jet, low = nil, false
+                status.Text = "jet: ปิด"
+            end
+        end
+    end)
+end
+
+-- เปิด "ฆ่า Monk" อย่างเดียว (ไม่ได้เปิดออโต้อื่น) ก็ยังไปฆ่าให้
+task.spawn(function()
+    while Running do
+        task.wait(0.3)
+        if not Auto.Jet then
+            local found = Settings.KillMonk and #Boss.findMonks() > 0
+            if Auto.Mode == nil and found then
+                Auto.Mode = "jetidle"
+            elseif Auto.Mode == "jetidle" and not found then
+                setAutoMode("jetidle", false)
+            end
+        end
+    end
+end)
+
 ----------------------------------------------------------------------
 -- หน้า Boss: ออโต้บอส
 ----------------------------------------------------------------------
@@ -6719,12 +6906,6 @@ Toggle(SettingsPage, "บล็อกเกมเขียนแสงทับ 
 FB.StatusLabel = InfoBox(SettingsPage, 58, "มองสว่าง: ปิด")
 
 Section(SettingsPage, "ออโต้")
-Segmented(SettingsPage, "อาวุธตอนออโต้ฆ่า", "ถ้าไม่มีอันที่เลือก จะใช้อีกอันแทน (ขุดหินใช้พิกแอ็กเหมือนเดิม)",
-    { { "KhmerDagger", "มีด KhmerDagger" }, { "YantraAxe", "ขวาน YantraAxe" } },
-    "KhmerDagger", function(v)
-        local other = v == "YantraAxe" and "KhmerDagger" or "YantraAxe"
-        Settings.SwordOrder = { other, v }
-    end, "sword_choice")
 NumberBox(SettingsPage, "ความเร็วออโต้", "ตอนเดินเข้าหาเป้าหมาย (37)", 37, 1, 500, function(n)
     Settings.AutoSpeed = n
 end, "auto_speed_v2")
