@@ -5957,25 +5957,62 @@ local function fbScanAtm()
 end
 
 -- จดเอฟเฟกต์แสง/ภาพของเกม (ใน Lighting และใต้กล้อง) ไว้ปิด
-local function fbScanFx()
-    local function scan(root)
-        for _, o in ipairs(root:GetDescendants()) do
-            if FX_CLASSES[o.ClassName] and o.Name ~= FB_CC_NAME and FB.Fx[o] == nil then
-                FB.Fx[o] = o.Enabled
+    -- v39.1: ถอดเอฟเฟกต์ของเกมออกจากฉากเลย (เก็บที่อยู่เดิมไว้ ปิดมองสว่างแล้วคืนให้)
+    local OVERLAY = { "vignette", "dark", "blind", "fog", "blood", "blur", "overlay", "jumpscare", "effect" }
+    FB.Gui = {}
+    local function isFx(o)
+        return (o:IsA("PostEffect") or o:IsA("Atmosphere")) and o.Name ~= FB_CC_NAME
+    end
+    local function strip(o)
+        if not (FB.On and FB.StripFx and isFx(o) and o.Parent) then return end
+        if o:IsA("Atmosphere") and not FB.Atm[o] then FB.Atm[o] = { Density = o.Density, Haze = o.Haze } end
+        FB.Fx[o] = FB.Fx[o] or o.Parent
+        pcall(function() o.Parent = nil end)
+    end
+    -- ภาพทับจอ: ต้องทั้งชื่อเข้าข่าย และใหญ่เกือบเต็มจอ และไม่มีปุ่ม/ข้อความข้างใน
+    local function scanOverlay()
+        local pg = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+        local cam = workspace.CurrentCamera
+        if not (pg and cam) then return end
+        local vp = cam.ViewportSize
+        for _, o in ipairs(pg:GetDescendants()) do
+            if (o:IsA("Frame") or o:IsA("ImageLabel") or o:IsA("VideoFrame")) and o.Visible
+                and o.AbsoluteSize.X >= vp.X * 0.9 and o.AbsoluteSize.Y >= vp.Y * 0.8 then
+                local n = (o.Name .. " " .. (o.Parent and o.Parent.Name or "")):lower()
+                for _, w in ipairs(OVERLAY) do
+                    if n:find(w, 1, true) then
+                        if not (o:FindFirstChildWhichIsA("GuiButton", true) or o:FindFirstChildWhichIsA("TextLabel", true)) then
+                            FB.Gui[o] = true
+                            o.Visible = false
+                        end
+                        break
+                    end
+                end
             end
         end
     end
-    scan(Lighting)
-    local cam = workspace.CurrentCamera
-    if cam then scan(cam) end
-end
-
-local function fbRestoreFx()
-    for o, was in pairs(FB.Fx) do
-        if o.Parent then pcall(function() o.Enabled = was end) end
+    local function fbScanFx()
+        for _, root in ipairs({ Lighting, workspace.CurrentCamera }) do
+            for _, o in ipairs(root:GetDescendants()) do strip(o) end
+        end
+        pcall(scanOverlay)
     end
-    FB.Fx = {}
-end
+    local function fbRestoreFx()
+        for o, parent in pairs(FB.Fx) do
+            pcall(function() o.Parent = parent end)
+        end
+        for o in pairs(FB.Gui) do
+            pcall(function() o.Visible = true end)
+        end
+        FB.Fx, FB.Gui = {}, {}
+    end
+    connect(Lighting.DescendantAdded, function(o) task.defer(strip, o) end)
+    local function watchCam()
+        local cam = workspace.CurrentCamera
+        if cam then connect(cam.DescendantAdded, function(o) task.defer(strip, o) end) end
+    end
+    watchCam()
+    connect(workspace:GetPropertyChangedSignal("CurrentCamera"), watchCam)
 
 local function fbStore()
     if FB.Orig then return end
@@ -6017,18 +6054,15 @@ RunService:BindToRenderStep("JetHubFullbright", Enum.RenderPriority.Last.Value +
         if a.Parent then
             if a.Density ~= 0 then a.Density = 0 end
             if a.Haze ~= 0 then a.Haze = 0 end
-        else
-            FB.Atm[a] = nil
         end
     end
 
     if FB.StripFx then
         for o in pairs(FB.Fx) do
-            if o.Parent then
-                if o.Enabled then o.Enabled = false end
-            else
-                FB.Fx[o] = nil
-            end
+            if o.Parent then pcall(function() o.Parent = nil end) end
+        end
+        for o in pairs(FB.Gui) do
+            if o.Parent and o.Visible then o.Visible = false end
         end
     end
 
@@ -7236,7 +7270,7 @@ end
 local FloatBtn = new("TextButton", {
     Name = "JetFloatBtn",
     Parent = ScreenGui,
-    Position = UDim2.new(0.5, -60, 0, 8),
+    Position = UDim2.new(0.5, -60, 0, -18),
     Size = UDim2.fromOffset(120, 32),
     BackgroundColor3 = C.bg,
     BackgroundTransparency = 0.65,
