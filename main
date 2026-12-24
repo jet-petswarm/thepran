@@ -8,7 +8,8 @@
 
     กด RightShift หรือปุ่ม "J" เพื่อ ซ่อน/แสดง เมนู
 
-    v38.19: เลื่อนดูหัวข้อเมนูได้ / ฆ่า Monk อัตโนมัติ / แท็บ jet (ออโต้ยาวๆ + ตารางวัน + ฟื้นเลือด) / ใช้อาวุธจาก ตั้งค่า > เลือกอุปกรณ์เอง
+    v39: UI ธีมแดงปรับสีได้ / แท็บด้านบน / กรอบผู้เล่น / ปุ่ม J ลากได้ / Hitbox (beta) / เลือกอาวุธง่าย / ตัดฟังก์ชันที่ไม่ใช้
+    v38.19: เลื่อนดูหัวข้อเมนูได้ / ฆ่า Monk อัตโนมัติ / แท็บ jet (ออโต้ยาวๆ + ตารางวัน + ฟื้นเลือด) / ใช้อาวุธจาก ตั้งค่า > อาวุธ
     v38.18: ออโต้บอสตีรัวไม่ต้องติด (Preta ห่าง/ใต้ขา ก็ตี) / เจอ pop, pop-goon, Nadia = วิ่งหนี + โหวตออกรัวๆ จนออก / ออโต้สกิลดาบ (skillx>skillc>skill กดทีละปุ่ม) + ออโต้สกิลปืน (ผีลอย = ล็อก Aimbot) + กรอบแดงที่ปุ่ม / ออโต้ขุดหิน + ฆ่าผี (ใหม่) + กันติดหิน
     v38.18c: ทุกโหมดออโต้ (สัตว์/หิน/ผี/ขุดสมบัติ/ขุดหิน+ฆ่าผี ฯลฯ) เจอโจรป่า (bandit) เกิด = ทิ้งงานไปตีโจรก่อน ตีเสร็จกลับมาทำต่อ (สวิตช์ "ตีโจร Forest Bandit ด้วย" ใช้ร่วมกันทุกโหมด)
     v38.18b: ออโต้นอน: กดปุ่มนอนครั้งเดียวแล้วดูว่าติดไหม (ปุ่มเปลี่ยน/ตัวนั่ง/ล็อก) ติดแล้วไม่กดซ้ำ รอ 10 วิ + ตรวจผีตลอด ผีหายปุ๊บปลุกตัวแล้วลงไปล่าสัตว์ทันที / ไม่ติดค่อยกดใหม่ (ห่าง 4 วิ)
@@ -34,7 +35,7 @@
            ตอนฟื้นเลือด (ออโต้บอส) ใช้ดาบผี + วิ่งวนเป็นวงกลมล่อผี (ตั้งเป้า 10 ตัว)
     v38: เพิ่มหน้า Boss + "ออโต้บอส": อ่านวันจากจอ วัน 1-4 ไล่ผี+สัตว์ / วัน 5+ ผีเกิด = ไม่ตีผี รอบอสเกิด ผีหายกลับไปล่าสัตว์
          Preta / SueaSaming ใช้ดาบ (วิ่งเข้าไปตีใกล้ ๆ)  Kahuk / Kasue ใช้ปืน (Aimbot ล็อก + หันตัวตรง + กดตีรัว)
-         เลือกปืน/ดาบตอนฆ่าผี/ดาบตอนฆ่าบอส ได้อิสระ (ตั้งค่า > เลือกอุปกรณ์เอง)  ออโต้สกิล skill/skillc/skillv
+         เลือกปืน/ดาบตอนฆ่าผี/ดาบตอนฆ่าบอส ได้อิสระ (ตั้งค่า > อาวุธ)  ออโต้สกิล skill/skillc/skillv
          เลือดต่ำกว่า 150 วิ่งหนีความเร็ว 50  ตั้งหยุด/ออกเกมเมื่อถึงวันที่กำหนด (แนะนำ 10)
     v37.2: แก้ตัวละครจมดินตอนล่าสัตว์ (พื้นจำลองไม่ลงต่ำกว่าพื้นจริงเกิน 0.3), เพิ่มโหมด "ออโต้ขุดสมบัติ + ล่าผี",
            ขุดสมบัติกดครบ 4 รอบแล้วไปอันถัดไปทันที, แผงบอกสถานะ DigSite แต่ละอัน (อันที่เท่าไหร่ เสร็จหรือยัง หายแบบไหน) + ปุ่มคัดลอกรายงาน
@@ -183,14 +184,15 @@ local Settings = {
     YieldTime  = 4,      -- หยิบของอื่นเอง รอกี่วินาทีค่อยถืออาวุธคืน
     UseButtons = true,   -- ถืออาวุธ + ตีอัตโนมัติ
     HuntNames  = { "deer", "boar" },   -- สัตว์ที่ออโต้จะล่า
-    DodgeGhost = true,   -- ลอยหลบผีอัตโนมัติ
+    DodgeGhost = false,  -- v39: ตัดระบบวิ่งหนี
+    Weapon = "daggeraxe", Gun = "doublebarrel",
     KillMonk = false,    -- ฆ่า Monk อัตโนมัติ (ชื่อมีคำว่า monk)
     JetFarm = "boulder", JetRecover = true, JetLowHp = 100, JetResumeHp = 200,   -- jet: ออโต้ยาวๆ
     JetHitAnimal = true, JetHitSpirit = true, JetHitGiant = true, JetHitZombie = true,
     JetSchedule = false, JetDayA = 5, JetDayB = 10, JetFarm1 = "boulder", JetFarm2 = "treasure", JetAfter = "stop",
     AutoPlay   = true,   -- ออโต้เล่น (ทำงานเฉพาะในแมพหลัก)
     PlayMode   = "NIGHTMARE", -- โหมดที่ออโต้เล่นจะเลือก: EASY / NORMAL / HARD / NIGHTMARE
-    PlayDelay  = 3,      -- รอกี่วินาทีระหว่างเลือกโหมดติดกับ Play
+    PlayDelay  = 0.1,      -- รอกี่วินาทีระหว่างเลือกโหมดติดกับ Play
     ModeTimeout = 30,    -- เลือกไนต์แมร์ไม่ติดเกินกี่วินาที ให้รีจอย
     ExitOn     = false,  -- ออโต้กดออก
     ExitOnPop  = false,
@@ -198,7 +200,7 @@ local Settings = {
     BossExactName = true,  -- ออโต้บอส: ถ้ามีบอสชื่อตรงเป๊ะ (Preta / SueaSaming / Krasue / Krahuk) ให้ตีเฉพาะตัวนั้น ข้ามชื่อพ่วงแปลก ๆ  -- กดออกเมื่อเจอบอส pop-goon / pop
     ExitNight  = 3,      -- กดออกเมื่อถึงคืนที่
     GhostNames = { "spirit" },  -- ผีที่ออโต้ฆ่าผีจะไล่ฆ่า (Spirit + Giant Spirit เพราะชื่อมีคำว่า spirit)
-    HideLowHp  = true,   -- ออโต้ฆ่าผี/ขุดหิน+ล่อผี: เลือดต่ำแล้ววิ่งหนี
+    HideLowHp  = false,  -- ออโต้ฆ่าผี/ขุดหิน+ล่อผี: เลือดต่ำแล้ววิ่งหนี
     HideHp     = 100,    -- เลือดเหลือเท่านี้ (หรือต่ำกว่า) ให้วิ่งหนี
     ResumeHp   = 200,    -- เลือดฟื้นถึงเท่านี้ค่อยกลับมาสู้ต่อ (ไม่เกิน MaxHealth)
 
@@ -319,19 +321,26 @@ ESPHolder.Parent = ScreenGui
 -- Theme / helpers
 ----------------------------------------------------------------------
 local C = {
-    bg      = Color3.fromRGB(13, 14, 20),
-    side    = Color3.fromRGB(18, 19, 28),
-    card    = Color3.fromRGB(26, 28, 40),
-    cardHi  = Color3.fromRGB(36, 39, 56),
-    accent  = Color3.fromRGB(0, 170, 255),
-    accent2 = Color3.fromRGB(140, 90, 255),
+    bg      = Color3.fromRGB(16, 10, 12),
+    side    = Color3.fromRGB(24, 13, 16),
+    card    = Color3.fromRGB(36, 20, 24),
+    cardHi  = Color3.fromRGB(52, 28, 33),
+    accent  = Color3.fromRGB(230, 35, 55),
+    accent2 = Color3.fromRGB(130, 10, 30),
     on      = Color3.fromRGB(0, 205, 150),
     off     = Color3.fromRGB(62, 66, 86),
-    danger  = Color3.fromRGB(235, 70, 95),
+    danger  = Color3.fromRGB(255, 90, 110),
     text    = Color3.fromRGB(236, 239, 250),
     sub     = Color3.fromRGB(140, 146, 172),
     white   = Color3.fromRGB(255, 255, 255),
 }
+do
+    local t = Config.theme_rgb
+    if type(t) == "table" then
+        C.accent = Color3.fromRGB(t[1], t[2], t[3])
+        C.accent2 = C.accent:Lerp(Color3.new(0, 0, 0), 0.45)
+    end
+end
 
 local FONT      = Enum.Font.GothamMedium
 local FONT_BOLD = Enum.Font.GothamBold
@@ -520,7 +529,7 @@ local Main = new("CanvasGroup", {
     Parent = ScreenGui,
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.new(0.5, 0, 0.5, 0),
-    Size = UDim2.fromOffset(560, 360),
+    Size = UDim2.fromOffset(560, 390),
     BackgroundColor3 = C.bg,
     BorderSizePixel = 0,
     GroupTransparency = 1,
@@ -559,19 +568,27 @@ do
         g.Offset = Vector2.new(math.sin(os.clock() * 1.2) * 0.45, 0)
     end)
 
-    local dot = new("Frame", {
-        Parent = TopBar, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0),
-        Size = UDim2.fromOffset(10, 10), BackgroundColor3 = C.white, BorderSizePixel = 0, Rotation = 45,
-    }, { corner(2) })
-    gradient(dot, C.accent, C.accent2, 45)
-
-    local logo = new("TextLabel", {
-        Parent = TopBar, BackgroundTransparency = 1, Position = UDim2.fromOffset(34, 0),
-        Size = UDim2.fromOffset(180, 44), Font = FONT_BOLD, Text = "JET HUB-THE PRAN", TextSize = 16,
-        TextColor3 = C.white, TextXAlignment = Enum.TextXAlignment.Left,
-    })
-    gradient(logo, C.accent, C.accent2, 0)
-
+    -- กรอบผู้เล่นมุมซ้าย
+    local card = new("Frame", { Parent = TopBar, Position = UDim2.fromOffset(8, 4), Size = UDim2.fromOffset(190, 38),
+        BackgroundColor3 = C.card, BorderSizePixel = 0 }, { corner(10), stroke(C.accent, 1, 0.3) })
+    local av = new("ImageLabel", { Parent = card, Position = UDim2.fromOffset(4, 3), Size = UDim2.fromOffset(32, 32),
+        BackgroundColor3 = C.cardHi, BorderSizePixel = 0 }, { corner(16), stroke(C.accent, 1.5, 0) })
+    task.spawn(function()
+        local ok, img = pcall(function()
+            return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+        end)
+        if ok then av.Image = img end
+    end)
+    local function line2(y, text, size, color, font)
+        new("TextLabel", { Parent = card, BackgroundTransparency = 1, Position = UDim2.fromOffset(42, y), Size = UDim2.new(1, -46, 0, 15),
+            Text = text, Font = font, TextSize = size, TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd })
+    end
+    line2(4, LocalPlayer.DisplayName, 13, C.text, FONT_BOLD)
+    line2(19, "@" .. LocalPlayer.Name, 11, C.sub, FONT)
+    local logo = new("TextLabel", { Parent = TopBar, BackgroundTransparency = 1, Position = UDim2.fromOffset(210, 0),
+        Size = UDim2.fromOffset(160, 44), Font = FONT_BOLD, Text = "JET HUB", TextSize = 18, TextColor3 = C.white })
+    gradient(logo, C.accent, C.white, 0)
 end
 
 -- ป้ายสถานะแมพ (แมพหลัก / แมพเล่น)
@@ -600,36 +617,30 @@ connect(CloseBtn.MouseLeave, function() tween(CloseBtn, 0.15, {BackgroundColor3 
 local Sidebar = new("Frame", {
     Parent = Main,
     Position = UDim2.fromOffset(0, 46),
-    Size = UDim2.new(0, 132, 1, -46),
+    Size = UDim2.new(1, 0, 0, 40),
     BackgroundColor3 = C.side,
     BorderSizePixel = 0,
 })
 
 -- แถบไฮไลต์แท็บ (เลื่อนไปหาแท็บที่เลือก)
 local Indicator = new("Frame", {
-    Position = UDim2.fromOffset(10, 12), Size = UDim2.new(1, -20, 0, 32),
+    Position = UDim2.fromOffset(8, 4), Size = UDim2.fromOffset(78, 30),
     BackgroundColor3 = C.white, BorderSizePixel = 0, ZIndex = 1,
 }, { corner(10) })
 gradient(Indicator, C.accent, C.accent2, 0)
 
 -- v38.19: รายการหัวข้อใหญ่เลื่อนได้ (ไม่ล้นกรอบ)
 local TabList = new("ScrollingFrame", {
-    Parent = Sidebar, Size = UDim2.new(1, 0, 1, -40), BackgroundTransparency = 1, BorderSizePixel = 0,
-    ScrollBarThickness = 3, ScrollBarImageColor3 = C.accent, ScrollingDirection = Enum.ScrollingDirection.Y,
+    Parent = Sidebar, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0,
+    ScrollBarThickness = 3, ScrollBarImageColor3 = C.accent, ScrollingDirection = Enum.ScrollingDirection.X,
     CanvasSize = UDim2.fromOffset(0, 0), ZIndex = 2,
 })
 Indicator.Parent = TabList
 
-new("TextLabel", {
-    Parent = Sidebar, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1),
-    Position = UDim2.new(0, 0, 1, -8), Size = UDim2.new(1, 0, 0, 28), Font = FONT, TextSize = 10,
-    Text = "RightShift = ซ่อน/แสดง", TextColor3 = C.sub, ZIndex = 2,
-})
-
 local Content = new("Frame", {
     Parent = Main,
-    Position = UDim2.fromOffset(132, 46),
-    Size = UDim2.new(1, -132, 1, -46),
+    Position = UDim2.fromOffset(0, 86),
+    Size = UDim2.new(1, 0, 1, -86),
     BackgroundTransparency = 1,
     ClipsDescendants = true,
 })
@@ -678,7 +689,7 @@ local function selectTab(name)
     end
 
     local order = TabOrder[name] or 1
-    tween(Indicator, first and 0 or 0.38, {Position = UDim2.fromOffset(10, 12 + (order - 1) * 38)}, Enum.EasingStyle.Back)
+    tween(Indicator, first and 0 or 0.38, {Position = UDim2.fromOffset(8 + (order - 1) * 82, 4)}, Enum.EasingStyle.Back)
 
     local w = PageWraps[name]
     if w then
@@ -693,8 +704,8 @@ local function createTab(name, order)
     TabOrder[name] = order
     local btn = new("TextButton", {
         Parent = TabList,
-        Position = UDim2.fromOffset(10, 12 + (order - 1) * 38),
-        Size = UDim2.new(1, -20, 0, 32),
+        Position = UDim2.fromOffset(8 + (order - 1) * 82, 4),
+        Size = UDim2.fromOffset(78, 30),
         BackgroundTransparency = 1,
         Text = name,
         Font = FONT_BOLD,
@@ -705,7 +716,7 @@ local function createTab(name, order)
         ZIndex = 3,
     })
     TabButtons[name] = btn
-    TabList.CanvasSize = UDim2.fromOffset(0, math.max(TabList.CanvasSize.Y.Offset, 12 + order * 38 + 4))
+    TabList.CanvasSize = UDim2.fromOffset(math.max(TabList.CanvasSize.X.Offset, 12 + order * 82), 0)
     connect(btn.MouseEnter, function()
         if CurrentTab ~= name then tween(btn, 0.15, {TextColor3 = C.text}) end
     end)
@@ -759,7 +770,7 @@ end
 
 -- การ์ดแถว: คำนวณความสูงจากข้อความแบบตายตัว (ไม่ใช้ AutomaticSize กันสวิตช์กระโดด/หาย)
 local TextService = game:GetService("TextService")
-local ROW_TEXT_W = 396 -- ความกว้างพื้นที่เนื้อหาในหน้า (หน้าต่างกว้างคงที่ 560)
+local ROW_TEXT_W = 528 -- ความกว้างพื้นที่เนื้อหาในหน้า (หน้าต่างกว้างคงที่ 560)
 
 local function Card(parent)
     local row = new("Frame", {
@@ -2121,7 +2132,7 @@ end
 -- ตีอัตโนมัติ (SwordHit)
 task.spawn(function()
     while Running do
-        if AutoAttack and not Lobby.Is() then
+        if false then
             -- กำลังออโต้ล่า/ขุดหินอยู่ → ต้องถึงเป้าหมายก่อนถึงจะตี
             if FightModes[Lobby.Mode()] and not Auto.InRange() and not (Boss.spamNow and Boss.spamNow()) then
                 task.wait(0.05)
@@ -2156,7 +2167,7 @@ end)
 task.spawn(function()
     while Running do
         local am = Lobby.Mode()
-        if FightModes[am] and not Settings.UseButtons then
+        if false then   -- v39: ใช้ลูปตีกลางแทน
             if Auto.InRange() or (Boss.spamNow and Boss.spamNow()) then   -- ถึงเป้าหมายแล้วค่อยฟาด (บอส = ตีรัวตลอด)
                 local ev = getRemote("Systems", "Combat", "Remotes", "SwordSwing")
                 if ev then pcall(function() ev:FireServer(1) end) end
@@ -2233,8 +2244,19 @@ local function slotTool(n, tools)
     return r
 end
 
+local function byKey(tools, key)
+    for _, t in ipairs(tools) do
+        if t.Name:lower():gsub("[%s_%-]", ""):find(key, 1, true) then return t end
+    end
+end
 local function wantedTool(sword, pick2first)
     local tools = myTools()
+    if sword then   -- v39: อาวุธที่เลือก ถ้าไม่มีในกระเป๋าใช้อันอื่นใน 4 อัน (ไม่หยิบอาวุธไม้)
+        return byKey(tools, Settings.Weapon) or byKey(tools, "daggeraxe") or byKey(tools, "yantraaxe")
+            or byKey(tools, "khmerdagger") or byKey(tools, "machete")
+    end
+    local dig = byKey(tools, pick2first and "shovel" or "pickaxe")
+    if dig then return dig end
     -- ถ้าผู้เล่นเลือกอุปกรณ์เองในหน้าตั้งค่า ให้ใช้ตัวนั้นก่อนเสมอ (ถ้ายังอยู่ในกระเป๋า/ตัวละคร)
     -- pick2first = ออโต้หาสมบัติ: ใช้ที่ขุดอันที่ 2 ก่อน (ถ้ายังไม่ได้เลือก ค่อยใช้อันที่ 1 / ระบบเดา)
     local manualList = sword and { Settings.WeaponToolName }
@@ -2279,6 +2301,11 @@ local function toolByName(n)
     return nil
 end
 function GearAPI.toolFor(kind)
+    local tools = myTools()
+    if kind == "gun" then
+        return byKey(tools, Settings.Gun) or byKey(tools, "doublebarrel") or byKey(tools, "rifle") or byKey(tools, "duogun")
+    end
+    do return wantedTool(true) end
     if kind == "gun" then
         local t = toolByName(Settings.GunToolName)
         if t then return t end
@@ -2331,7 +2358,7 @@ task.spawn(function()
             if mode == "boss" and not Auto.TargetKind and not recovering then
                 Auto.Warn = nil   -- รอ/ไม่มีเป้าหมาย: ไม่ต้องสลับอาวุธ
             elseif not wanted then
-                Auto.Warn = gunBoss and "หาปืนไม่เจอ (เลือกที่ ตั้งค่า > เลือกอุปกรณ์เอง > ปุ่ม ปืน)" or "หาอาวุธในกระเป๋าไม่เจอ"
+                Auto.Warn = gunBoss and "หาปืนไม่เจอ (เลือกที่ ตั้งค่า > อาวุธ > ปุ่ม ปืน)" or "หาอาวุธในกระเป๋าไม่เจอ"
             elseif holding == wanted then
                 otherSince, Auto.Warn = nil, nil
                 if FightModes[mode] then
@@ -2340,13 +2367,6 @@ task.spawn(function()
                 if FightModes[mode] and (Auto.InRange() or (Boss.spamNow and Boss.spamNow())) then -- ถึงเป้าหมายแล้วค่อยตี (บอส = ตีรัวตลอด)
                     pcall(function() wanted:Activate() end)
                     if Settings.AttackBtn ~= false then pcall(Boss.pressAttack) end   -- ยิงปืน / ตีดาบ ใช้ปุ่ม attack ปุ่มเดียวกัน   -- ปืน: กดปุ่มตีบนจอรัว ๆ ด้วย
-                    local swing = getRemote("Systems", "Combat", "Remotes", "SwordSwing")
-                    if swing then pcall(function() swing:FireServer(1) end) end
-                    if os.clock() - lastHit >= 0.4 and not AutoAttack then
-                        lastHit = os.clock()
-                        local hit = getRemote("Systems", "Combat", "Remotes", "SwordHit")
-                        if hit then pcall(function() hit:FireServer(1) end) end
-                    end
                     wait = math.max(Settings.AttackInterval or 0.1, 0.02)   -- ปืน: กดตีรัวขึ้น
                 end
             else
@@ -3182,23 +3202,32 @@ function Boss.findBandits()
     return out
 end
 
--- Monk: โมเดลที่มี Humanoid ชื่อตัวเอง (หรือโฟลเดอร์ชั้นบน) มีคำว่า monk ไม่นับผู้เล่น  แคช 0.3 วิ
+-- Monk: เก็บดัชนีจาก workspace ทั้งหมด (ไม่จำเป็นต้องมี Humanoid) ชื่อโมเดล/โฟลเดอร์/DisplayName มีคำว่า monk
+Boss.monkSet = setmetatable({}, { __mode = "k" })
 Boss.monkT, Boss.monkList = 0, {}
+do
+    local function has(x) return x:lower():find("monk", 1, true) end
+    local function check(d)
+        if d:IsA("Model") then
+            if has(d.Name) or (d.Parent and d.Parent:IsA("Folder") and has(d.Parent.Name)) then Boss.monkSet[d] = true end
+        elseif d:IsA("Humanoid") and has(d.DisplayName) and d.Parent then
+            Boss.monkSet[d.Parent] = true
+        end
+    end
+    for _, d in ipairs(workspace:GetDescendants()) do check(d) end
+    connect(workspace.DescendantAdded, check)
+end
 function Boss.findMonks()
     local now = os.clock()
     if now - Boss.monkT < 0.3 then return Boss.monkList end
     Boss.monkT = now
-    local out, seen = {}, {}
-    for h in pairs(WS.Hum) do
-        local m = h.Parent
-        if m and m.Parent and not seen[m] and m:IsDescendantOf(workspace) and not Players:GetPlayerFromCharacter(m) then
-            seen[m] = true
-            local hit = m.Name:lower():find("monk", 1, true)
-                or (m.Parent:IsA("Folder") and m.Parent.Name:lower():find("monk", 1, true))
+    local out = {}
+    for m in pairs(Boss.monkSet) do
+        if m:IsDescendantOf(workspace) and not Players:GetPlayerFromCharacter(m) and posOf(m) then
+            local hum = m:FindFirstChildOfClass("Humanoid")
             local bl = Blacklist[m]
-            if hit and posOf(m) and not (bl and now < bl) then
-                local hp = healthOf(m)
-                if not (hp and hp <= 0) then table.insert(out, m) end
+            if not (hum and hum.Health <= 0) and m:GetAttribute("Dead") ~= true and not (bl and now < bl) then
+                table.insert(out, m)
             end
         end
     end
@@ -4032,7 +4061,7 @@ task.spawn(function()
         local fightGhost = (fmode == "huntghost" or fmode == "ghost" or fmode == "digghost" or fmode == "boulderkill" or (fmode == "boss" and Boss.state == "ghost"))
         local lureMode = (fmode == "boulderghost")
         local bossMode = (fmode == "boss")
-        local hpFlee = bossMode or ((fightGhost or lureMode) and Settings.HideLowHp and not Auto.Jet)
+        local hpFlee = false   -- v39: ไม่วิ่งหนีตอนเลือดต่ำ
         local popFlee = (Settings.ExitOnPop and Settings.PopFlee ~= false and Boss.ExitVote and Boss.ExitVote.popAlive()) and true or false
         -- jet ฟื้นเลือด / กำลังฆ่า Monk = ไม่วิ่งหนี (ยกเว้นหนี pop)
         local mustFight = (fmode == "jetfight" or Auto.MonkNow) and not popFlee
@@ -4441,7 +4470,7 @@ task.spawn(function()
                             if (p - Track.lastPos).Magnitude > 0.5 then
                                 Track.lastPos, Track.lastMove = p, now
                             elseif now - Track.lastMove > ((kind == "ghost" or kind == "bandit" or kind == "monk") and 8 or 2)
-                                and (kind == "animal" or hp ~= nil) then
+                                and kind ~= "monk" and (kind == "animal" or hp ~= nil) then
                                 Blacklist[target] = now + ((kind == "ghost" or kind == "bandit" or kind == "monk") and 20 or 30)
                                 Track.inst = nil
                                 retarget = true
@@ -4627,8 +4656,6 @@ task.spawn(function()
                         local char = LocalPlayer.Character
                         local tool = char and char:FindFirstChildOfClass("Tool")
                         if tool then pcall(function() tool:Activate() end) end
-                        local swing = getRemote("Systems", "Combat", "Remotes", "SwordSwing")
-                        if swing then pcall(function() swing:FireServer(1) end) end
                     end
                     wait = 0.1
                 end
@@ -4945,7 +4972,7 @@ task.spawn(function()
 end)
 
 task.spawn(function()
-    local MODE_GAP = 0.3          -- ส่งเลือกไนต์แมร์รัวๆ ห่างกันกี่วิ
+    local MODE_GAP = 0.15         -- ส่งเลือกไนต์แมร์รัวๆ ห่างกันกี่วิ
     local FALLBACK_TIMES = 6      -- ถ้าหา UI เช็กไม่เจอ ให้ย้ำกี่ครั้งแล้วไปต่อ
     local lastSet, played, walkStart = 0, false, nil
     local tryStart, okSince, fallbackCount, rejoined = nil, nil, 0, false
@@ -4955,7 +4982,7 @@ task.spawn(function()
         tryStart, okSince, fallbackCount, rejoined = nil, nil, 0, false
     end
     while Running do
-        task.wait(0.15)
+        task.wait(0.1)
         if not Lobby.Is() or not Settings.AutoPlay then
             reset()
             lastMode = Settings.PlayMode
@@ -4981,7 +5008,7 @@ task.spawn(function()
                 local c = boundsOf(pad)
                 Lobby.goal = c
                 walkStart = walkStart or os.clock()
-                local arrived = flat(root.Position - c).Magnitude < 2.5
+                local arrived = flat(root.Position - c).Magnitude < 4
                 if arrived then
                     walkStart = os.clock()
                 elseif os.clock() - walkStart > 15 then
@@ -6529,34 +6556,17 @@ Toggle(AutoPage, "ออโต้เล่น", "แมพหลัก: เด�
 Segmented(AutoPage, "เลือกโหมดที่จะเล่น", "ออโต้เล่นจะสั่งเลือกโหมดนี้ แล้วเช็กใน PartyUi ว่าติดจริงก่อนกด Play",
     { { "EASY", "EASY" }, { "NORMAL", "NORMAL" }, { "HARD", "HARD" }, { "NIGHTMARE", "NIGHTMARE" } },
     "NIGHTMARE", function(v) Settings.PlayMode = v end, "play_mode")
-NumberBox(AutoPage, "หน่วงก่อนกด Play (วิ)", "รอหลังเลือกโหมดติดแล้ว", 3, 0, 30, function(v) Settings.PlayDelay = v end, "play_delay")
-NumberBox(AutoPage, "รีจอยถ้าเลือกไนต์แมร์ไม่ติดนาน (วิ)", "นับจากถึงกลาง Pad_1 แล้วยังเลือกโหมดไม่ติด", 30, 5, 300, function(v) Settings.ModeTimeout = v end, "mode_timeout")
 
 Section(AutoPage, "ออโต้กดออก (ทำงานเฉพาะแมพเล่น)")
 Toggle(AutoPage, "ออโต้กดออก", "ถึงคืนที่ตั้งไว้ → ส่ง Vote ไปเซิร์ฟเวอร์รัวๆ ทุก 0.1 วิ (ใช้ Remote ตรงๆ ไม่ต้องกดปุ่ม)", false, function(v) Settings.ExitOn = v end, "exit_on")
 NumberBox(AutoPage, "กดออกเมื่อถึงคืนที่", "อ่านจาก WorldClock (Day1 / DAY2 / day3)", 3, 1, 999, function(v) Settings.ExitNight = math.floor(v) end, "exit_night")
-Toggle(AutoPage, "กดออกทันทีที่ปุ่มโผล่", "ไม่ต้องรอเช็กวัน: ปุ่ม ExitVote โผล่เมื่อไหร่ ส่ง Vote รัวๆ ทันที (ทุก 0.1 วิ)", false, function(v) Settings.ExitOnShow = v end, "exit_onshow")
-Toggle(AutoPage, "กดออก + วิ่งหนี เมื่อเจอ pop / pop-goon / Nadia", "เจอ Model ชื่อ pop-goon / pop / Nadia (ไม่สนตัวพิมพ์) → ส่ง Vote ออกรัวๆ ทุก 0.1 วิ + วิ่งหนีไปเรื่อยๆ จนกว่าจะออกจากแมพ  (ไม่ไล่ตีมันแล้วตอนเปิดอันนี้)", false, function(v) Settings.ExitOnPop = v; if v then task.spawn(ExitVote.popScan) end end, "exit_onpop")
 ExitVote.StatusLabel = InfoBox(AutoPage, 96, "ออโต้กดออก: ปิด")
 
 Section(AutoPage, "ออโต้ตี / คลิก")
-Toggle(AutoPage, "Auto Attack", "ตีอัตโนมัติ (SwordHit)", false, function(v) AutoAttack = v end, "auto_attack")
 Toggle(AutoPage, "ออโต้คลิกเมื่อโดนพลังธี่หยด", "กด Tap + Hit รัวๆ ตอนโดนสิง", false, function(v) AutoClick = v end, "auto_click")
-Toggle(AutoPage, "วิ่งหนีผี/โจร/เสือ อัตโนมัติ", "วิ่งหนีบนพื้นจริง (ไม่ทะลุ ไม่บิน) เลี้ยวหลบสิ่งกีดขวางและเดาทางที่ภัยวิ่งมา แล้วกลับไปทำต่อเมื่อภัยห่าง", true, function(v) Settings.DodgeGhost = v end, "dodge_ghost")
-NumberBox(AutoPage, "ความเร็ววิ่งหนี", "ตอนวิ่งหนีผี/โจร/เสือ (แนะนำ 40)", 40, 16, 120, function(v) Dodge.speed = v end, "flee_speed40")
-NumberBox(AutoPage, "ขอบเขตวิ่งหนี", "ถ้าห่างกลางแมพเกินค่านี้ จะเลือกทางวิ่งกลับเข้าใกล้กลางแมพ กันวิ่งไปติดมุม", 120, 30, 1000, function(v) Dodge.radius = v end, "flee_radius")
-NumberBox(AutoPage, "ระยะตรวจจับผี", "ผีเข้าใกล้เท่านี้ถึงจะวิ่งหนี", 60, 20, 250, function(v) Dodge.ghostRange = v end, "ghost_range")
-NumberBox(AutoPage, "ระยะตรวจจับโจร/เสือ", "โจรหรือเสือเข้าใกล้เท่านี้ถึงจะวิ่งหนี", 150, 40, 500, function(v) Dodge.banditRange = v end, "bandit_range")
 
-Section(AutoPage, "ออโต้ฆ่าผี / ขุดหิน+ล่อผี: วิ่งหนีเมื่อเลือดต่ำ")
-Toggle(AutoPage, "เลือดต่ำวิ่งหนี", "ใช้กับ ออโต้ฆ่าผี / ฆ่าสัตว์+ผี / ขุดหิน+ล่อผี  วิ่งหนีจนเลือดฟื้นหรือภัยห่างไปนานพอ แล้วกลับมาสู้ต่อ", true, function(v) Settings.HideLowHp = v end, "hide_lowhp")
-NumberBox(AutoPage, "เลือดเหลือเท่านี้วิ่งหนี", "เลือดเราเหลือเท่านี้หรือน้อยกว่า → วิ่งหนี", 100, 1, 100000, function(n) Settings.HideHp = n end, "hide_hp")
-NumberBox(AutoPage, "เลือดฟื้นถึงเท่านี้ค่อยกลับมาสู้", "ไม่เกินเลือดสูงสุดของตัวละคร", 200, 2, 100000, function(n) Settings.ResumeHp = n end, "resume_hp")
 
-Section(AutoPage, "อาวุธ")
-Toggle(AutoPage, "ถือ + กดตีอัตโนมัติ", "ล่าสัตว์=สล็อตดาบ  ขุดหิน=สล็อตพิกแอ็ก  แล้วตีเอง ไม่แตะเมาส์/จอ/ปุ่ม", true, function(v)
-    Settings.UseButtons = v
-end, "use_buttons")
+Section(AutoPage, "ออโต้ทั่วไป")
 
 Toggle(AutoPage, "ออโต้กดปุ่มโต้ตอบตอนหาสมบัติ", "ถึง DigSite แล้วกดปุ่มโต้ตอบให้ทันที ทั้งแบบแตะและแบบกดค้าง (ไม่ต้องรอค้าง)", true, function(v)
     Settings.DigPrompt = v
@@ -6634,18 +6644,24 @@ end, "auto_ghost")
 AutoToggles.boulderkill = Toggle(AutoPage, "ออโต้ขุดหิน + ฆ่าผี", "ขุดหินวนรอบก้อน (พิกแอ็ก) พอ Spirit / Giant Spirit เกิด = ทิ้งหินไปฆ่าผีด้วยดาบจนหมด แล้วกลับมาขุดหินต่อ  เลือดต่ำวิ่งหนี / ไปไม่ถึงก้อนไหนนานเกิน 30 วิ ข้ามไปก้อนอื่นเอง", false, function(v)
     setAutoMode("boulderkill", v)
 end, "auto_boulderkill")
-AutoToggles.boulderghost = Toggle(AutoPage, "ออโต้ขุดหิน + ล่อผี", "ขุดหินตามปกติ ถ้าผีเกิดใกล้ ๆ จะวิ่งวนล่อให้ผีมารวมกันพอประมาณ แล้วคำนวณจากความเร็วผีว่าควรไปขุดหินก้อนไหน (ไม่ไกลเกิน) ที่ไปถึงก่อนผี", false, function(v)
-    setAutoMode("boulderghost", v)
-end, "auto_boulderghost")
 
 Section(AutoPage, "Monk")
-Toggle(AutoPage, "ฆ่า Monk อัตโนมัติ", "เจอตัวที่ชื่อมีคำว่า Monk = หยุดขุด/หยุดทุกอย่างไปฆ่าก่อน ด้วยอาวุธตีที่เลือกใน ตั้งค่า > เลือกอุปกรณ์เอง", false, function(v)
+Button(AutoPage, "เช็กว่าเจอ Monk ไหม (ดูรายชื่อใน F9)", function()
+    Boss.monkT = 0
+    local list = Boss.findMonks()
+    print("[JetHub] เจอ Monk " .. #list .. " ตัว")
+    for _, m in ipairs(list) do print("   " .. m:GetFullName()) end
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Jet Hub", Text = "เจอ Monk " .. #list .. " ตัว" })
+    end)
+end)
+Toggle(AutoPage, "ฆ่า Monk อัตโนมัติ", "เจอตัวที่ชื่อมีคำว่า Monk = หยุดขุด/หยุดทุกอย่างไปฆ่าก่อน ด้วยอาวุธตีที่เลือกใน ตั้งค่า > อาวุธ", false, function(v)
     Settings.KillMonk = v
 end, "kill_monk")
 
 -- ===================== JET (เห็นเฉพาะชื่อ CheckAfkBy_jet) =====================
 if LocalPlayer.Name == "CheckAfkBy_jet" then
-    local page = createTab("jet", 9)
+    local page = createTab("jet", 10)
     local FARM = { { "ghost", "ฟาร์มผี" }, { "treasure", "ฟาร์มสมบัติ" }, { "boulder", "ฟาร์มหิน" } }
     local function toggle(text, desc, field, key)
         Toggle(page, text, desc, Settings[field], function(v) Settings[field] = v end, key)
@@ -6792,11 +6808,7 @@ Section(Boss.Page, "ปืน + Aimbot (Kahuk / Kasue)")
 Toggle(Boss.Page, "Aimbot ล็อกบอสปืน", "ตอนสู้บอสปืน ล็อกกล้องใส่บอสและหันตัวให้ตรง แล้วกดตีรัว", true, function(v) Settings.BossAimbot = v end, "boss_aimbot")
 NumberBox(Boss.Page, "ระยะยืนยิง (เมตร)", "วิ่งเข้าไปใกล้บอสปืนเท่านี้แล้วหยุดยิง", 14, 4, 40, function(n) Settings.BossGunDist = n end, "boss_gundist")
 
-Section(Boss.Page, "หนีเลือดต่ำ (ออโต้บอส)")
-NumberBox(Boss.Page, "เลือดต่ำกว่านี้วิ่งหนี", "เลือดเราเหลือต่ำกว่านี้ → วิ่งหนีบอส/ผี (หนีจนเลือดฟื้นตามค่า เลือดฟื้นถึง ในแท็บ Auto)", 150, 1, 100000, function(n) Settings.BossFleeHp = n end, "boss_fleehp")
-NumberBox(Boss.Page, "ความเร็ววิ่งหนี", "ตอนวิ่งหนีในออโต้บอส (50)", 50, 16, 150, function(n) Settings.BossFleeSpeed = n end, "boss_fleespeed")
 
-NumberBox(Boss.Page, "ฟื้นเลือด: ล่อผีกี่ตัว", "ตอนเลือดต่ำ (ฟื้นเลือด) จะถือดาบผีแล้ววิ่งวนเป็นวงกลมล่อผีให้ตามมา ตั้งเป้ากี่ตัว (แสดงในสถานะ)", 10, 1, 30, function(n) Settings.BossLureWant = math.floor(n) end, "boss_lurewant")
 
 Toggle(Boss.Page, "ออโต้นอน (ผีเกิด = ขึ้นห้างไปนอน ไม่ตีผี)", "ผีเกิดเมื่อไหร่ ไม่ไปตีผี แต่เดินไปปีนบันได TP_Ladder จนถึง TP_Frame แล้วเดินไป HP_Bedding แล้วกดปุ่มโต้ตอบแบบกดค้างให้  ผีหมดแล้วกลับไปออโต้บอสตามปกติ  (ผีไม่เกิด = ไม่ปีนห้าง)", false, function(v) Settings.AutoSleep = v end, "boss_sleep")
 NumberBox(Boss.Page, "นอนจนถึงคืนที่", "ถึงคืนนี้แล้วเลิกนอน กลับไปตีผี / ตีบอสตามปกติ  (อ่านคืนจากข้อความ DAY บนจอ  ตั้ง 5 = คืนที่ 1-4 นอน  พอเป็นคืนที่ 5 ไม่นอนแล้ว)", 5, 1, 999, function(v) Settings.SleepUntilDay = v end, "boss_sleep_until")
@@ -6833,7 +6845,7 @@ NumberBox(Boss.Page, "กดสกิลห่างกัน (วินาท�
 Button(Boss.Page, "ทดสอบกดสกิลทีละปุ่ม", function() Boss.testSkillSeq() end)
 
 Section(Boss.Page, "ออโต้สกิลปืน (ปุ่มเดียวกัน แยกตั้งค่า)")
-InfoBox(Boss.Page, 96, "ทำงานตอนถือปืน + ผี/บอสอยู่ใกล้  กดสกิลทีละปุ่ม + กดตีรัว  ถ้าผีลอย/บินได้ = ล็อก Aimbot ใส่ผีเลย  (ผีลอยตอนออโต้ฆ่าผี สคริปต์จะสลับถือปืนให้เอง ถ้าเลือกปืนไว้ใน ตั้งค่า > เลือกอุปกรณ์เอง)")
+InfoBox(Boss.Page, 96, "ทำงานตอนถือปืน + ผี/บอสอยู่ใกล้  กดสกิลทีละปุ่ม + กดตีรัว  ถ้าผีลอย/บินได้ = ล็อก Aimbot ใส่ผีเลย  (ผีลอยตอนออโต้ฆ่าผี สคริปต์จะสลับถือปืนให้เอง ถ้าเลือกปืนไว้ใน ตั้งค่า > อาวุธ)")
 Toggle(Boss.Page, "ออโต้สกิลปืน", "เปิดระบบกดสกิล + ตีรัว ตอนถือปืนใกล้ผี", false, function(v) Settings.GunSkillOn = v end, "gunskill_on")
 Toggle(Boss.Page, "  ปืน: สกิล skillx", "ปุ่ม skillx", true, function(v) Settings.GunSkills.skillx = v end, "gunskill_x")
 Toggle(Boss.Page, "  ปืน: สกิล skillc", "ปุ่ม skillc", true, function(v) Settings.GunSkills.skillc = v end, "gunskill_c")
@@ -6844,11 +6856,6 @@ Toggle(Boss.Page, "ล็อก Aimbot ตลอด (ผีที่ไม่ล
 Toggle(Boss.Page, "ผีลอย = สลับถือปืนยิงเอง (ออโต้ฆ่าผี)", "ตอนออโต้ฆ่าผี ถ้าผีลอยสูง จะถือปืนแทนดาบ", true, function(v) Settings.GunFlying = v end, "gun_flying")
 NumberBox(Boss.Page, "ระยะกดสกิลปืน (เมตร)", "ผี/บอสอยู่ใกล้ไม่เกินเท่านี้ (แนวราบ) ก็กดเลย", 60, 10, 200, function(n) Settings.GunSkillRange = n end, "gunskill_range")
 NumberBox(Boss.Page, "นับว่า \"ลอย\" เมื่อสูงกว่าเรา (เมตร)", "เป้าสูงกว่าเราเกินค่านี้ = ลอย/บิน", 6, 2, 60, function(n) Settings.GunFlyHeight = n end, "gun_flyheight")
-NumberBox(AutoPage, "ล่อผีให้มารวมกี่ตัว", "ถึงจำนวนนี้ (และล่อครบเวลาขั้นต่ำ) แล้วเลิกล่อ ไปขุดหินต่อ", 5, 1, 30, function(n) Settings.LureWant = math.floor(n) end, "lure_want")
-NumberBox(AutoPage, "ล่อนานสุด (วินาที)", "ถ้าผียังมาไม่ครบ ล่อนานสุดเท่านี้ก็เลิก", 25, 5, 180, function(n) Settings.LureMax = n end, "lure_max")
-NumberBox(AutoPage, "ล่ออย่างน้อย (วินาที)", "ล่ออย่างน้อยเท่านี้ก่อน ถึงจะเลิกล่อเพราะผีมาครบ", 6, 2, 60, function(n) Settings.LureMin = n end, "lure_min")
-NumberBox(AutoPage, "ความเร็ววิ่งล่อผี", "ตอนวิ่งวนล่อผี (แนะนำ 40)", 40, 16, 120, function(n) Settings.LureSpeed = n end, "lure_speed40")
-NumberBox(AutoPage, "ไปขุดหินหลังล่อ ไกลสุด (เมตร)", "ล่อเสร็จแล้วเลือกหินที่ห่างจากตัวเราไม่เกินเท่านี้ (ไม่วิ่งไกล)", 100, 30, 400, function(n) Settings.LureMaxRun = n end, "lure_maxrun")
 
 -- ===================== PLAYER =====================
 Section(PlayerPage, "ความเร็ว")
@@ -6912,158 +6919,14 @@ end, "auto_speed_v2")
 NumberBox(SettingsPage, "ความเร็วเดินรอบหิน", "ตอนวนรอบหิน (20)", 20, 1, 500, function(n)
     Settings.OrbitSpeed = n
 end, "orbit_speed_v2")
-NumberBox(SettingsPage, "สล็อตดาบ", "ใช้ตอนออโต้ล่าสัตว์ (1-5)", 1, 1, 5, function(n)
-    Settings.SwordSlot = math.floor(n)
-end, "sword_slot")
-NumberBox(SettingsPage, "สล็อตพิกแอ็ก", "ใช้ตอนออโต้ขุดหิน (1-5)", 2, 1, 5, function(n)
-    Settings.PickSlot = math.floor(n)
-end, "pick_slot")
 NumberBox(SettingsPage, "ระยะเริ่มตี (สัตว์/ผี)", "ออโต้จะเริ่มตีต่อเมื่อเข้าใกล้เป้าหมายถึงระยะนี้ (เมตร)  ขุดหินจะตีเมื่อถึงรอบหินแล้ว", 7, 3, 20, function(n)
     Settings.AttackReach = n
 end, "attack_reach")
 
-Section(SettingsPage, "เลือกอุปกรณ์เอง (สแกนจากของในกระเป๋าจริง)")
-do
-local myTools, wantedTool = GearAPI.myTools, GearAPI.wantedTool
-
--- แจ้งเตือนเด้งบนจอ
-local function gearToast(text, ok)
-    local f = new("Frame", {
-        Parent = ScreenGui, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -70),
-        Size = UDim2.fromOffset(320, 44), BackgroundColor3 = C.card, BorderSizePixel = 0, ZIndex = 1000,
-    }, { corner(10), stroke(ok and C.on or C.danger, 1.5, 0) })
-    new("TextLabel", {
-        Parent = f, BackgroundTransparency = 1, Size = UDim2.new(1, -16, 1, 0), Position = UDim2.fromOffset(8, 0),
-        Text = text, Font = FONT_BOLD, TextSize = 13, TextColor3 = C.text, TextWrapped = true, ZIndex = 1001,
-    })
-    tween(f, 0.35, { Position = UDim2.new(0.5, 0, 0, 20) }, Enum.EasingStyle.Back)
-    task.delay(2.4, function()
-        tween(f, 0.3, { Position = UDim2.new(0.5, 0, 0, -70) })
-        task.delay(0.4, function() f:Destroy() end)
-    end)
-end
-
-local GearStatus = InfoBox(SettingsPage, 146, "")
-local function gearName(n) return (n ~= "" and n) or "(ใช้ระบบเดาอัตโนมัติ)" end
-local rowButtons = {} -- { {btn=, slot=, name=} }
-local SLOT_KEY = { weapon = "WeaponToolName", pick1 = "PickaxeToolName", pick2 = "PickaxeToolName2",
-    gun = "GunToolName", gsword = "GhostSwordName", bsword2 = "BossSword2Name" }
-local SLOT_CFG = { weapon = "gear_weapon", pick1 = "gear_pick1", pick2 = "gear_pick2",
-    gun = "gear_gun", gsword = "gear_gsword", bsword2 = "gear_bsword2" }
-local function gearRefresh()
-    GearStatus.Text = string.format("อาวุธ (ตีสัตว์): %s\nที่ขุด 1: %s\nที่ขุด 2 (ใช้ตอนขุดสมบัติ): %s\nปืน: %s\nดาบผี (ฆ่าผี + ตอนฟื้นเลือด): %s\nดาบบอส (Preta / SueaSaming): %s",
-        gearName(Settings.WeaponToolName), gearName(Settings.PickaxeToolName), gearName(Settings.PickaxeToolName2),
-        gearName(Settings.GunToolName), gearName(Settings.GhostSwordName),
-        gearName(Settings.BossSword2Name))
-    for _, r in ipairs(rowButtons) do
-        local on = Settings[SLOT_KEY[r.slot]] == r.name
-        r.btn.BackgroundColor3 = on and C.on or C.off
-        r.btn.Text = (on and "✓ " or "") .. r.label
-    end
-end
-local function gearSave()
-    for slot, key in pairs(SLOT_KEY) do Config[SLOT_CFG[slot]] = Settings[key] end
-    saveConfig()
-    gearRefresh()
-end
-local SLOT_TEXT = { weapon = "อาวุธ", pick1 = "ที่ขุด 1", pick2 = "ที่ขุด 2", gun = "ปืน", gsword = "ดาบผี", bsword2 = "ดาบบอส" }
--- กดซ้ำที่ปุ่มที่เลือกอยู่ = ยกเลิก / กดอันใหม่ = สลับทับได้เลย
-local function gearAssign(slot, name)
-    local key = SLOT_KEY[slot]
-    local before = Settings[key]
-    Settings[key] = (before == name) and "" or name
-    if slot == "pick1" and Settings.PickaxeToolName == Settings.PickaxeToolName2 then Settings.PickaxeToolName2 = "" end
-    if slot == "pick2" and Settings.PickaxeToolName2 == Settings.PickaxeToolName then Settings.PickaxeToolName = "" end
-    gearSave()
-    if before == name then
-        gearToast("ยกเลิก " .. name .. " จาก" .. SLOT_TEXT[slot] .. " แล้ว", true)
-    else
-        gearToast("✓ ใส่ " .. name .. " เป็น" .. SLOT_TEXT[slot] .. " สำเร็จ", true)
-    end
-end
-
-local ScanInfo = InfoBox(SettingsPage, 34, "ยังไม่ได้สแกน กด \"สแกนของในกระเป๋า\"")
-local GearList = new("ScrollingFrame", {
-    Parent = SettingsPage, Size = UDim2.new(1, 0, 0, 320), BackgroundColor3 = C.bg, BorderSizePixel = 0,
-    ScrollBarThickness = 5, ScrollBarImageColor3 = C.accent, CanvasSize = UDim2.new(0, 0, 0, 0),
-    AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y,
-}, {
-    corner(10), pad(6, 6, 10, 6),
-    new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-})
-local function gearRow(t, order)
-    local row = new("Frame", {
-        Parent = GearList, Size = UDim2.new(1, 0, 0, 132), BackgroundColor3 = C.card, BorderSizePixel = 0,
-        LayoutOrder = order,
-    }, { corner(10) })
-    new("TextLabel", {
-        Parent = row, BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 4),
-        Size = UDim2.new(1, -20, 0, 20), Font = FONT_BOLD, TextSize = 13, TextColor3 = C.text,
-        TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-        Text = "🎒 " .. t.Name,
-    })
-    for i, d in ipairs({ { "weapon", "ตี" }, { "pick1", "ขุด 1" }, { "pick2", "ขุด 2" },
-        { "gun", "ปืน" }, { "gsword", "ดาบผี" }, { "bsword2", "ดาบบอส" } }) do
-        local col, line = (i - 1) % 3, math.floor((i - 1) / 3)
-        local b = new("TextButton", {
-            Parent = row, AutoButtonColor = true, BorderSizePixel = 0,
-            Size = UDim2.new(1 / 3, -10, 0, 28), Position = UDim2.new(col / 3, 6, 0, 28 + line * 32),
-            BackgroundColor3 = C.off, Font = FONT_BOLD, TextSize = 12, TextColor3 = C.white, Text = d[2],
-        }, { corner(8) })
-        table.insert(rowButtons, { btn = b, slot = d[1], name = t.Name, label = d[2] })
-        connect(b.MouseButton1Click, function() gearAssign(d[1], t.Name) end)
-    end
-end
-
-local function gearRescan()
-    for _, ch in ipairs(GearList:GetChildren()) do
-        if not ch:IsA("UIListLayout") and not ch:IsA("UIPadding") and not ch:IsA("UICorner") then ch:Destroy() end
-    end
-    table.clear(rowButtons)
-    local ok, err = pcall(function()
-        -- สแกนเฉพาะ Players.<ชื่อผู้เล่นจริง>.Backpack
-        local me = Players:FindFirstChild(LocalPlayer.Name) or LocalPlayer
-        local bp = me:FindFirstChild("Backpack")
-        local tools = {}
-        if bp then
-            for _, c in ipairs(bp:GetChildren()) do
-                if c:IsA("Tool") then table.insert(tools, c) end
-            end
-        end
-        ScanInfo.Text = bp
-            and string.format("Players.%s.Backpack: เจอ Tool %d ชิ้น (เลื่อนดูแล้วกดเลือกได้)", LocalPlayer.Name, #tools)
-            or string.format("ไม่เจอ Players.%s.Backpack (ตัวละครอาจยังไม่เกิด)", LocalPlayer.Name)
-        for i, t in ipairs(tools) do gearRow(t, i) end
-        gearRefresh()
-        gearToast(#tools > 0 and ("สแกน Backpack สำเร็จ เจอ " .. #tools .. " ชิ้น") or "สแกน Backpack แล้ว แต่ไม่เจอ Tool", #tools > 0)
-    end)
-    if not ok then
-        ScanInfo.Text = "สแกนพัง: " .. tostring(err)
-        gearToast("สแกนพัง: " .. tostring(err), false)
-    end
-end
-
-Button(SettingsPage, "สแกนของในกระเป๋า", gearRescan)
-Button(SettingsPage, "ล้างอุปกรณ์ที่เลือก (กลับไปเดาอัตโนมัติ)", function()
-    for _, key in pairs(SLOT_KEY) do Settings[key] = "" end
-    gearSave()
-    gearToast("ล้างอุปกรณ์ที่เลือกแล้ว", true)
-end)
-Button(SettingsPage, "ลองถือ: อุปกรณ์ตี", function()
-    local hum = getHumanoid()
-    local t = wantedTool(true)
-    if hum and t then pcall(function() hum:EquipTool(t) end) gearToast("ถือ " .. t.Name, true)
-    else gearToast("ไม่เจออาวุธให้ถือ", false) end
-end)
-Button(SettingsPage, "ลองถือ: อุปกรณ์ขุด", function()
-    local hum = getHumanoid()
-    local t = wantedTool(false)
-    if hum and t then pcall(function() hum:EquipTool(t) end) gearToast("ถือ " .. t.Name, true)
-    else gearToast("ไม่เจอที่ขุดให้ถือ", false) end
-end)
-gearRefresh()
-task.defer(gearRescan)
-end
+Section(SettingsPage, "อาวุธ")
+Segmented(SettingsPage, "อาวุธตี", "ใช้ตีทุกอย่าง (ผี/สัตว์/โจร/Monk/บอส)", { { "daggeraxe", "ดาบคู่ขวาน" }, { "yantraaxe", "ขวานฟ้า" }, { "khmerdagger", "มีดหมอ" }, { "machete", "มีด" } }, Settings.Weapon, function(v) Settings.Weapon = v end, "pick_weapon")
+Segmented(SettingsPage, "ปืน", "ใช้กับบอสปืน / ผีลอย", { { "doublebarrel", "ลูกซอง" }, { "rifle", "ไรเฟิล" }, { "duogun", "ปืนคู่" } }, Settings.Gun, function(v) Settings.Gun = v end, "pick_gun")
+InfoBox(SettingsPage, 44, "ขุดหิน = ถือ Pickaxe อัตโนมัติ\nขุดสมบัติ = ถือ Shovel อัตโนมัติ")
 TextInput(SettingsPage, "สัตว์ที่ล่า", "คั่นด้วย , (เว้นว่าง = ทุกตัว)", "Deer,Boar", function(t)
     local list = {}
     for name in tostring(t):gmatch("[^,]+") do
@@ -7373,20 +7236,25 @@ end
 local FloatBtn = new("TextButton", {
     Name = "JetFloatBtn",
     Parent = ScreenGui,
-    Position = UDim2.new(0, 14, 0.5, -23),
-    Size = UDim2.fromOffset(46, 46),
+    Position = UDim2.new(0.5, -60, 0, 8),
+    Size = UDim2.fromOffset(120, 32),
     BackgroundColor3 = C.bg,
-    Text = "J",
-    Font = FONT_BOLD,
-    TextSize = 21,
-    TextColor3 = C.accent,
+    BackgroundTransparency = 0.65,
+    Text = "",
     AutoButtonColor = false,
     BorderSizePixel = 0,
     Visible = false,
-}, { corner(23) })
+}, { corner(8) })
+do
+    local j = new("TextLabel", { Parent = FloatBtn, Position = UDim2.fromOffset(5, 4), Size = UDim2.fromOffset(24, 24),
+        BackgroundColor3 = C.accent, BackgroundTransparency = 0.25, Text = "J", Font = Enum.Font.GothamBlack,
+        TextSize = 17, TextColor3 = C.white, BorderSizePixel = 0 }, { corner(6) })
+    new("TextLabel", { Parent = FloatBtn, BackgroundTransparency = 1, Position = UDim2.fromOffset(34, 0), Size = UDim2.new(1, -36, 1, 0),
+        Text = "Jet Hub", Font = FONT_BOLD, TextSize = 15, TextColor3 = C.white, TextTransparency = 0.3 })
+end
 local FloatScale = new("UIScale", {Parent = FloatBtn, Scale = 0})
 do
-    local fs = stroke(C.white, 2.5, 0)
+    local fs = stroke(C.white, 1.5, 0.45)
     fs.Parent = FloatBtn
     spin(gradient(fs, C.accent, C.accent2, 0), "Rotation", 120)
 end
@@ -7425,7 +7293,27 @@ setHuntUiHidden = function(h, reason)
     return true
 end
 
-connect(FloatBtn.MouseButton1Click, function() setVisible(not Visible) end)
+do   -- ลากย้ายได้ (ลากเกิน 6 px ไม่นับเป็นกด)
+    local active, from, pos, moved = nil, nil, nil, false
+    connect(FloatBtn.InputBegan, function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            active, from, pos, moved = input, input.Position, FloatBtn.Position, false
+        end
+    end)
+    connect(UserInputService.InputChanged, function(input)
+        if active and (input.UserInputType == Enum.UserInputType.MouseMovement or input == active) then
+            local d = input.Position - from
+            if d.Magnitude > 6 then moved = true end
+            if moved then FloatBtn.Position = UDim2.new(pos.X.Scale, pos.X.Offset + d.X, pos.Y.Scale, pos.Y.Offset + d.Y) end
+        end
+    end)
+    connect(UserInputService.InputEnded, function(input)
+        if input == active then active = nil end
+    end)
+    connect(FloatBtn.MouseButton1Click, function()
+        if not moved then setVisible(not Visible) end
+    end)
+end
 connect(CloseBtn.MouseButton1Click, function() setVisible(false) end)
 connect(UserInputService.InputBegan, function(input, gp)
     if gp then return end
@@ -7601,6 +7489,161 @@ task.spawn(function()
         --  ตัวเก็บขยะของ Roblox ทำงานเองแบบทีละนิดอยู่แล้ว)
     end
 end)
+
+-- v39: ตีรัวตลอดตอนเปิดออโต้ (โค้ดจาก Cobalt ที่ผู้ใช้ให้มา)
+task.spawn(function()
+    while Running do
+        if Lobby.Mode() ~= nil then
+            local hit = getRemote("Systems", "Combat", "Remotes", "SwordHit")
+            if hit then pcall(function() hit:FireServer(5, {}) end) end
+            local swing = getRemote("Systems", "Combat", "Remotes", "SwordSwing")
+            if swing then pcall(function() swing:FireServer(5) end) end
+        end
+        task.wait(0.1)
+    end
+end)
+
+-- v39: กันกระเด็นเสริม ตัดความเร็วที่พุ่งผิดปกติทุกเฟรม
+connect(RunService.Stepped, function()
+    if not NoKB.On then return end
+    local root, hum = getRoot(), getHumanoid()
+    if not (root and hum) or hum.Health <= 0 or hum.Sit then return end
+    local st = hum:GetState()
+    if st == Enum.HumanoidStateType.Climbing or st == Enum.HumanoidStateType.Swimming then return end
+    hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+    hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+    local v = root.AssemblyLinearVelocity
+    local flatV = Vector3.new(v.X, 0, v.Z)
+    local limit = math.max(hum.WalkSpeed, 50) * 1.2
+    if flatV.Magnitude > limit or v.Y > 60 then
+        local move = hum.MoveDirection * hum.WalkSpeed
+        root.AssemblyLinearVelocity = Vector3.new(move.X, math.min(v.Y, 0), move.Z)
+        root.AssemblyAngularVelocity = Vector3.zero
+    end
+end)
+
+do  -- ===== สีธีม =====
+    local function apply(c)
+        local o1, o2 = C.accent, C.accent2
+        local n2 = c:Lerp(Color3.new(0, 0, 0), 0.45)
+        C.accent, C.accent2 = c, n2
+        local function map(x) if x == o1 then return c elseif x == o2 then return n2 end return x end
+        for _, d in ipairs(ScreenGui:GetDescendants()) do
+            if d:IsA("GuiObject") then d.BackgroundColor3 = map(d.BackgroundColor3) end
+            if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then d.TextColor3 = map(d.TextColor3) end
+            if d:IsA("ScrollingFrame") then d.ScrollBarImageColor3 = map(d.ScrollBarImageColor3) end
+            if d:IsA("UIStroke") then d.Color = map(d.Color) end
+            if d:IsA("UIGradient") then
+                local keys = {}
+                for _, k in ipairs(d.Color.Keypoints) do table.insert(keys, ColorSequenceKeypoint.new(k.Time, map(k.Value))) end
+                d.Color = ColorSequence.new(keys)
+            end
+        end
+        Config.theme_rgb = { math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5) }
+    end
+    Section(SettingsPage, "สีธีม")
+    local presets = { { "แดง", 230, 35, 55 }, { "ส้ม", 240, 120, 20 }, { "ชมพู", 235, 60, 160 }, { "ม่วง", 145, 70, 240 }, { "ฟ้า", 0, 150, 240 }, { "เขียว", 20, 180, 100 } }
+    for _, p in ipairs(presets) do
+        Button(SettingsPage, "สี" .. p[1], function() apply(Color3.fromRGB(p[2], p[3], p[4])) saveConfig() end)
+    end
+    TextInput(SettingsPage, "สีกำหนดเอง (R,G,B)", "เช่น 200,0,0", "", function(t)
+        local r, g, b = tostring(t):match("(%d+)%D+(%d+)%D+(%d+)")
+        if r then apply(Color3.fromRGB(math.min(tonumber(r), 255), math.min(tonumber(g), 255), math.min(tonumber(b), 255))) saveConfig() end
+    end)
+end
+
+do  -- ===== Hitbox (beta) : เฉพาะมอนสเตอร์/สัตว์ ไม่รวมผู้เล่น =====
+    local page = createTab("Hitbox β", 9)
+    local on, show, size, picked = false, true, 12, {}
+    local saved = {}   -- part -> ค่าเดิม
+    local function restore(part)
+        local o = saved[part]
+        if not o then return end
+        pcall(function()
+            part.Size, part.Transparency, part.CanCollide, part.Massless = o.Size, o.Transparency, o.CanCollide, o.Massless
+            if o.box then o.box:Destroy() end
+        end)
+        saved[part] = nil
+    end
+    local function targets()
+        local out = {}
+        for h in pairs(WS.Hum) do
+            local m = h.Parent
+            if m and m:IsDescendantOf(workspace) and h.Health > 0 and not Players:GetPlayerFromCharacter(m) then
+                local part = m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart
+                if part then table.insert(out, { m = m, h = h, part = part }) end
+            end
+        end
+        return out
+    end
+    InfoBox(page, 44, "ทดลอง: ถ้าเซิร์ฟเวอร์เช็กระยะตีเอง การขยายฝั่งเราอาจไม่มีผล")
+    Toggle(page, "ขยาย Hitbox", "ใช้กับชื่อที่เลือกด้านล่าง", false, function(v) on = v end, "hb_on")
+    Toggle(page, "โชว์กรอบใส", "เปิด/ปิดการมองเห็น hitbox", true, function(v) show = v end, "hb_show")
+    NumberBox(page, "ขนาด Hitbox", "2 - 60", 12, 2, 60, function(n) size = n end, "hb_size")
+    local listFrame
+    local function refresh()
+        local info = {}
+        for _, t in ipairs(targets()) do
+            local e = info[t.m.Name] or { n = 0, hp = 0 }
+            e.n, e.hp = e.n + 1, math.max(e.hp, t.h.Health)
+            info[t.m.Name] = e
+        end
+        for name in pairs(picked) do info[name] = info[name] or { n = 0, hp = 0 } end
+        local names = {}
+        for name in pairs(info) do table.insert(names, name) end
+        table.sort(names)
+        listFrame:ClearAllChildren()
+        for i, name in ipairs(names) do
+            local e = info[name]
+            local b = new("TextButton", { Parent = listFrame, Position = UDim2.fromOffset(0, (i - 1) * 32), Size = UDim2.new(1, 0, 0, 28),
+                Font = FONT_BOLD, TextSize = 12, BorderSizePixel = 0, AutoButtonColor = false }, { corner(8) })
+            local function paint()
+                b.BackgroundColor3 = picked[name] and C.accent or C.card
+                b.TextColor3 = C.text
+                b.Text = string.format("%s%s  |  เลือด %d  |  %d ตัว", picked[name] and "✓ " or "", name, math.floor(e.hp), e.n)
+            end
+            paint()
+            connect(b.MouseButton1Click, function() picked[name] = (not picked[name]) or nil paint() end)
+        end
+        listFrame.Size = UDim2.new(1, 0, 0, math.max(1, #names * 32))
+    end
+    Button(page, "รีเฟรชรายชื่อ", function() refresh() end)
+    Button(page, "ยกเลิกที่เลือกทั้งหมด", function() picked = {} refresh() end)
+    local anchor = Section(page, "เลือกเป้าหมาย")
+    listFrame = new("Frame", { Parent = anchor.Parent, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 1), LayoutOrder = anchor.LayoutOrder })
+    refresh()
+    task.spawn(function()
+        while Running do
+            local keep = {}
+            if on then
+                for _, t in ipairs(targets()) do
+                    if picked[t.m.Name] then
+                        local p = t.part
+                        keep[p] = true
+                        local o = saved[p]
+                        if not o then
+                            o = { Size = p.Size, Transparency = p.Transparency, CanCollide = p.CanCollide, Massless = p.Massless }
+                            saved[p] = o
+                        end
+                        p.Size = Vector3.new(size, size, size)
+                        p.CanCollide, p.Massless = false, true
+                        p.Transparency = show and 0.8 or o.Transparency
+                        if show and not o.box then
+                            o.box = new("SelectionBox", { Adornee = p, Parent = p, Color3 = C.accent, LineThickness = 0.05 })
+                        elseif not show and o.box then
+                            o.box:Destroy() o.box = nil
+                        end
+                    end
+                end
+            end
+            for p in pairs(saved) do
+                if not keep[p] then restore(p) end
+            end
+            task.wait(0.4)
+        end
+        for p in pairs(saved) do restore(p) end
+    end)
+end
 
 Loader.Finish()
 
