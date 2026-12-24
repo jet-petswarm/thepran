@@ -8,6 +8,8 @@
 
     กด RightShift หรือปุ่ม "J" เพื่อ ซ่อน/แสดง เมนู
 
+    v41: ลบออโต้บอสเก่า / จำชื่อ hitbox / ตีตอนเข้ากรอบเสถียรขึ้น
+    v40: ออโต้ตีบอส (เลือกตัว) / ESP บอส / ตีจากขอบ hitbox
     v39: UI ธีมแดงปรับสีได้ / แท็บด้านบน / กรอบผู้เล่น / ปุ่ม J ลากได้ / Hitbox (beta) / เลือกอาวุธง่าย / ตัดฟังก์ชันที่ไม่ใช้
     v38.19: เลื่อนดูหัวข้อเมนูได้ / ฆ่า Monk อัตโนมัติ / แท็บ jet (ออโต้ยาวๆ + ตารางวัน + ฟื้นเลือด) / ใช้อาวุธจาก ตั้งค่า > อาวุธ
     v38.18: ออโต้บอสตีรัวไม่ต้องติด (Preta ห่าง/ใต้ขา ก็ตี) / เจอ pop, pop-goon, Nadia = วิ่งหนี + โหวตออกรัวๆ จนออก / ออโต้สกิลดาบ (skillx>skillc>skill กดทีละปุ่ม) + ออโต้สกิลปืน (ผีลอย = ล็อก Aimbot) + กรอบแดงที่ปุ่ม / ออโต้ขุดหิน + ฆ่าผี (ใหม่) + กันติดหิน
@@ -186,6 +188,8 @@ local Settings = {
     HuntNames  = { "deer", "boar" },   -- สัตว์ที่ออโต้จะล่า
     DodgeGhost = false,  -- v39: ตัดระบบวิ่งหนี
     Weapon = "daggeraxe", Gun = "doublebarrel",
+    HuntBoss = false, BossEsp = true,
+    Hunt = { krahang = true, krasue = true, saming = true, preta = true, pop = true, nadia = true },
     KillMonk = false,    -- ฆ่า Monk อัตโนมัติ (ชื่อมีคำว่า monk)
     JetFarm = "boulder", JetRecover = true, JetLowHp = 100, JetResumeHp = 200,   -- jet: ออโต้ยาวๆ
     JetHitAnimal = true, JetHitSpirit = true, JetHitGiant = true, JetHitZombie = true,
@@ -1072,6 +1076,7 @@ function Auto.InRange()
     local tp = Auto.TargetPos
     if not (root and tp) then return false end
     local inst = Auto.TargetInst
+    if Auto.TargetKind and inst and Auto.Boxed and Auto.Boxed[inst] and Auto.InPart(Auto.Boxed[inst]) then return true end
     if Auto.TargetKind and inst and inst.Parent then
         tp = posOf(inst) or tp   -- สัตว์/ผีขยับตลอด ใช้ตำแหน่งสดของมัน
     end
@@ -3235,6 +3240,88 @@ function Boss.findMonks()
     return out
 end
 
+-- v40: บอสตามชื่อ
+Boss.LIST = {
+    { "krahang", "กระหัง", { "kahuk", "krahuk", "krahang" } },
+    { "krasue", "กระสือ", { "kasue", "krasue" } },
+    { "saming", "สมิง", { "saming" } },
+    { "preta", "เปรต", { "preta" } },
+    { "pop", "ปอบแก่", {} },
+    { "nadia", "นาเดีย", { "popgoon", "nadia" } },
+}
+Boss.NAME = {}
+for _, b in ipairs(Boss.LIST) do Boss.NAME[b[1]] = b[2] end
+function Boss.keyOf(name)
+    local n = name:lower():gsub("[%s_%-]", "")
+    if n:match("^pop%d*$") then return "pop" end
+    for _, b in ipairs(Boss.LIST) do
+        for _, w in ipairs(b[3]) do
+            if n:find(w, 1, true) then return b[1] end
+        end
+    end
+end
+Boss.bossSet = setmetatable({}, { __mode = "k" })
+do
+    local function check(d)
+        if d:IsA("Model") then
+            local k = Boss.keyOf(d.Name)
+            if k then Boss.bossSet[d] = k end
+        end
+    end
+    for _, d in ipairs(workspace:GetDescendants()) do check(d) end
+    connect(workspace.DescendantAdded, check)
+end
+Boss.allT, Boss.allList = 0, {}
+function Boss.allBosses()
+    local now = os.clock()
+    if now - Boss.allT < 0.3 then return Boss.allList end
+    Boss.allT = now
+    local out = {}
+    for m in pairs(Boss.bossSet) do
+        if m:IsDescendantOf(workspace) and not Players:GetPlayerFromCharacter(m) and posOf(m) then
+            local hp = healthOf(m)   -- ต้องมีค่าเลือด (กันของประกอบฉากที่ชื่อคล้าย)
+            if hp and hp > 0 then table.insert(out, m) end
+        end
+    end
+    Boss.allList = out
+    return out
+end
+-- เป้าที่ต้องหยุดทุกอย่างไปตีก่อน: Monk แล้วค่อยบอสที่เลือก
+function Boss.priority()
+    if Settings.KillMonk or Auto.Jet then
+        local monks = Boss.findMonks()
+        if #monks > 0 then return monks end
+    end
+    local out = {}
+    if Settings.HuntBoss then
+        local now = os.clock()
+        for _, m in ipairs(Boss.allBosses()) do
+            local bl = Blacklist[m]
+            if Settings.Hunt[Boss.bossSet[m]] and not (bl and now < bl) then table.insert(out, m) end
+        end
+    end
+    return out
+end
+-- อยู่ในกรอบ hitbox ของใครไหม (ใช้กดตีเองตอนไม่ได้เปิดออโต้เดิน)
+Auto.Boxed = setmetatable({}, { __mode = "k" })
+Auto.inside = setmetatable({}, { __mode = "k" })
+function Auto.InPart(part)
+    local root = getRoot()
+    if not (root and part and part.Parent) then return false end
+    local rel = part.CFrame:PointToObjectSpace(root.Position)
+    local half = part.Size / 2
+    local pad = Auto.inside[part] and 5 or 2.5   -- เข้าแล้วต้องออกไกลกว่าเดิมถึงจะหยุดตี (กันตีๆ หยุดๆ)
+    local hit = math.abs(rel.X) <= half.X + pad and math.abs(rel.Z) <= half.Z + pad and math.abs(rel.Y) <= half.Y + 6
+    Auto.inside[part] = hit or nil
+    return hit
+end
+function Auto.InBox()
+    for _, part in pairs(Auto.Boxed) do
+        if Auto.InPart(part) then return true end
+    end
+    return false
+end
+
 -- jet ช่วงฟื้นเลือด: เลือกเป้าที่ใกล้สุดจากชนิดที่เปิดไว้  คืน (รายการ, ชนิด)
 Auto.zombieNames = { "zombie" }
 function Auto.jetTargets(origin)
@@ -3553,14 +3640,14 @@ function Boss.skillContext()
         if not Settings.GunSkillOn then return nil end
         local R = Settings.GunSkillRange or 60
         local g, gd = Boss.nearestFlat(findKillGhosts(), R)
-        local b, bd = Boss.nearestFlat(Boss.find(), R)
+        local b, bd = Boss.nearestFlat(Boss.allBosses(), R)
         local t = g
         if b and (not g or bd < gd) then t = b end
         if t then return "gun", t, Boss.isFlying(t) end
         return nil
     end
     if not Settings.SkillOn then return nil end
-    local t = Boss.nearestFlat(Boss.find(), Settings.SkillRange or 40)
+    local t = Boss.nearestFlat(Boss.allBosses(), Settings.SkillRange or 40)
     if not t and Settings.SkillGhost then t = Boss.nearestFlat(findKillGhosts(), 25) end
     if t then return "sword", t, false end
     return nil
@@ -4309,7 +4396,7 @@ task.spawn(function()
         if mode ~= "treasure" then FightModes.treasure = nil end
         if mode ~= "jetidle" then FightModes.jetidle = nil end
         -- v38.19: มี Monk = หยุดทุกอย่างไปฆ่าก่อน
-        Auto.MonkNow = (mode ~= nil and (Settings.KillMonk or Auto.Jet) and #Boss.findMonks() > 0) or false
+        Auto.MonkNow = (mode ~= nil and #Boss.priority() > 0) or false
         Boss.aimInst = nil
         if mode ~= "boulder" and mode ~= "boulderghost" and mode ~= "boulderkill" then
             Mine.inst, Mine.arrived, Mine.visited = nil, nil, {}
@@ -4355,7 +4442,7 @@ task.spawn(function()
                         if bk == "stop" then Auto.StopRequest = true end
                     end
                 end
-                if Auto.MonkNow then list, kind = Boss.findMonks(), "monk" end
+                if Auto.MonkNow then list, kind = Boss.priority(), "monk" end
                 -- ออโต้นอน: ผีเกิด → ไม่ตีผี ไม่ตีอะไรเลย ไปขึ้นห้างนอน
                 local sleeping = false
                 local sleepDay = Boss.getDay()
@@ -4582,6 +4669,12 @@ task.spawn(function()
                         or ((kind == "boss" and Auto.BossGun) and (Settings.BossGunDist or 14))
                         or ((kind == "boss") and 2.5)   -- ดาบบอส: เดินเกาะติดตลอด (ไม่ซ้อนทับตัว)
                         or (kind and 3.5 or 3)
+                    local boxed = kind and target and Auto.Boxed[target]
+                    if boxed then   -- v40: เข้ากรอบ hitbox ก็ตีได้ ไม่ต้องเดินประชิด
+                        boxed = boxed.Size.X
+                        Auto.Reach, Auto.ReachFlat = math.max(boxed / 2 + 1, Settings.AttackReach or 7), true
+                        Auto.StopDist = math.max(boxed / 2 - 1, 3)
+                    end
 
                     -- ติดอะไรอยู่ ให้กระโดด
                     if now - lastCheck > 0.6 then
@@ -4592,7 +4685,7 @@ task.spawn(function()
                     end
 
                     local label = (digMode and "กล่องสมบัติ")
-                        or (kind == "boss" and (Auto.BossGun and "บอส(ปืน)" or "บอส(ดาบ)")) or (kind == "ghost" and "ผี") or (kind == "monk" and "Monk") or (kind == "bandit" and "โจร") or (kind == "animal" and "สัตว์") or "หิน"
+                        or (kind == "boss" and (Auto.BossGun and "บอส(ปืน)" or "บอส(ดาบ)")) or (kind == "ghost" and "ผี") or (kind == "monk" and "Monk/บอส") or (kind == "bandit" and "โจร") or (kind == "animal" and "สัตว์") or "หิน"
                     local hpTxt = ""
                     if mode == "huntghost" or mode == "ghost" or mode == "digghost" or mode == "boulderkill" or mode == "boss" then
                         local h = getHumanoid()
@@ -6494,7 +6587,7 @@ Loader.Step("สร้างเมนู", 0.92)
 
 local EspPage      = createTab("ESP", 1)
 local AutoPage     = createTab("Auto", 2)
-Boss.Page = createTab("Boss", 3)
+Boss.Page = createTab("สกิล", 3)
 local PlayerPage   = createTab("Player", 4)
 local SettingsPage = createTab("ตั้งค่า", 5)
 local OpPage       = createTab("กันกระเด็น", 6)
@@ -6679,6 +6772,17 @@ AutoToggles.boulderkill = Toggle(AutoPage, "ออโต้ขุดหิน + 
     setAutoMode("boulderkill", v)
 end, "auto_boulderkill")
 
+Section(AutoPage, "ตีบอสอัตโนมัติ")
+Toggle(AutoPage, "ออโต้ตีบอส", "บอสเกิด = ถืออาวุธไล่ตี  ไม่มีบอส = เดินเล่น/ทำอย่างอื่นได้ปกติ", false, function(v)
+    Settings.HuntBoss = v
+end, "hunt_boss")
+for _, b in ipairs(Boss.LIST) do
+    Toggle(AutoPage, "  " .. b[2], "", true, function(v) Settings.Hunt[b[1]] = v end, "hunt_" .. b[1])
+end
+
+Section(AutoPage, "โจรป่า")
+Toggle(AutoPage, "ตีโจร Forest Bandit ด้วย (ทุกโหมดออโต้)", "เจอโจรป่า (ชื่อมีคำว่า bandit) ให้ทิ้งงานไปตีด้วยดาบผี ตีเสร็จกลับมาทำต่อ  ใช้กับทุกโหมดออโต้ (สัตว์/หิน/ผี/ขุดสมบัติ ฯลฯ)  ออโต้บอสลำดับ: บอส > โจร > ผี > สัตว์", true, function(v) Settings.BossBandit = v end, "boss_bandit")
+
 Section(AutoPage, "Monk")
 Button(AutoPage, "เช็กว่าเจอ Monk ไหม (ดูรายชื่อใน F9)", function()
     Boss.monkT = 0
@@ -6770,7 +6874,7 @@ if LocalPlayer.Name == "CheckAfkBy_jet" then
                 Auto.Mode = mode
                 status.Text = "jet: " .. (NAMES[mode] or mode)
                     .. (Settings.JetSchedule and ("\nวันที่ " .. tostring(day or "อ่านไม่ได้ (ใช้ช่วง 1)")) or "")
-                    .. (Auto.MonkNow and "\nเจอ Monk กำลังไปฆ่า" or "")
+                    .. (Auto.MonkNow and "\nเจอ Monk/บอส กำลังไปตี" or "")
             else
                 Auto.Jet, low = nil, false
                 status.Text = "jet: ปิด"
@@ -6784,7 +6888,7 @@ task.spawn(function()
     while Running do
         task.wait(0.3)
         if not Auto.Jet then
-            local found = Settings.KillMonk and #Boss.findMonks() > 0
+            local found = #Boss.priority() > 0
             if Auto.Mode == nil and found then
                 Auto.Mode = "jetidle"
             elseif Auto.Mode == "jetidle" and not found then
@@ -6797,74 +6901,14 @@ end)
 ----------------------------------------------------------------------
 -- หน้า Boss: ออโต้บอส
 ----------------------------------------------------------------------
-Section(Boss.Page, "ออโต้บอส")
-AutoToggles.boss = Toggle(Boss.Page, "ออโต้บอส",
-    "วัน 1-4 ไล่ผี+ล่าสัตว์ / วัน 5 ขึ้นไป ผีเกิด = ไม่ตีผี รอบอสเกิด (ตอนไม่มีผีล่าสัตว์ต่อ) / เจอบอสไล่สู้ทันที  Preta + SueaSaming ใช้ดาบ  Kahuk + Kasue ใช้ปืน (Aimbot ล็อก)  ผีหายกลับไปล่าสัตว์ ผีเกิดอีกบอสกลับมาก็ไล่ต่อเอง",
-    false, function(v) setAutoMode("boss", v) end, "auto_boss")
-Boss.Info = InfoBox(Boss.Page, 78, "ออโต้บอส: ปิด")
-local BOSS_STATE_TEXT = { boss = "กำลังสู้บอส", ghost = "ไล่ฆ่าผี (วันต้นเกม)", animal = "ล่าสัตว์", wait = "ผีเกิดแล้ว รอบอสเกิด (ไม่ตีผี)", stop = "ถึงวันหยุดแล้ว" }
-task.spawn(function()
-    while Running do
-        task.wait(0.5)
-        if Boss.Info and Boss.Info.Parent then
-            if Lobby.Mode() == "boss" then
-                Boss.Info.Text = Boss.line .. "\nสถานะ: " .. (BOSS_STATE_TEXT[Boss.state] or "-")
-                    .. "\nเป้าหมาย: " .. ((Auto.TargetInst and Auto.TargetInst.Name) or "-")
-            else
-                Boss.Info.Text = "ออโต้บอส: ปิด (วันที่ตอนนี้: " .. tostring(Boss.getDay() or "อ่านไม่ได้") .. ")"
-            end
-        end
-        if Auto.StopRequest then
-            Auto.StopRequest = false
-            if AutoToggles.boss then AutoToggles.boss.Set(false) end
-            if Settings.StopLeave then
-                pcall(function() LocalPlayer:Kick("JetHub: ถึงวันที่ตั้งไว้แล้ว ออกจากเกม") end)
-            end
-        end
-    end
-end)
-InfoBox(Boss.Page, 96, "💡 แนะนำ: ตั้ง \"หยุดเมื่อถึงวันที่\" ไว้ที่ 10  เพราะเสือสมิง (SueaSaming) กับเปรต (Preta) ตายยากมาก  พอผีหายสัตว์ก็จะกลับมา (หรือหายไป แต่ไม่หายหมด 100%)  แล้วพอผีเกิดอีกสมิง/เปรตก็จะกลับมาให้ไล่ตีต่อ ตั้งไว้ที่วันที่ 10 จะปลอดภัยที่สุด")
-NumberBox(Boss.Page, "หยุดออโต้บอสเมื่อถึงวันที่ (แนะนำ 10)", "ถึงวันนี้แล้วออโต้บอสปิดตัวเอง  ใส่ 0 = ไม่หยุด", 10, 0, 999, function(n)
-    Settings.StopDay = math.floor(n)
-end, "boss_stopday")
-Toggle(Boss.Page, "ถึงวันนั้นแล้วกดออกจากเกมด้วย", "ตอนออโต้บอสหยุดเพราะถึงวันที่ตั้งไว้ จะออกจากเกมให้เลย (ปิดไว้ = แค่หยุดออโต้)", false, function(v)
-    Settings.StopLeave = v
-end, "boss_leave")
-NumberBox(Boss.Page, "ไล่ฆ่าผีถึงวันที่", "วัน 1 ถึงวันนี้ ผีเกิดแล้วไล่ฆ่า / เลยวันนี้ไป ผีเกิด = รอบอสแทน (แนะนำ 4)", 4, 1, 50, function(n)
-    Settings.GhostKillDays = math.floor(n)
-end, "boss_ghostdays")
-
-Section(Boss.Page, "อาวุธ (เลือกอิสระ)")
-InfoBox(Boss.Page, 96, "เลือกที่แท็บ \"ตั้งค่า\" > เลือกอุปกรณ์เอง > กดสแกนของในกระเป๋า แล้วกดปุ่มใต้ชื่ออาวุธแต่ละชิ้น (จำชื่อไม่ได้ก็ดูจากรายการในกระเป๋าได้เลย):\n• ปืน   • ดาบผี (ฆ่าผี + ตอนฟื้นเลือด)\n• ดาบบอส = ตี Preta / SueaSaming  (Krahuk / Krasue ใช้ปืนเสมอ)")
-Button(Boss.Page, "ไปหน้าเลือกอาวุธ (ตั้งค่า)", function() selectTab("ตั้งค่า") end)
-
-Section(Boss.Page, "ปืน + Aimbot (Kahuk / Kasue)")
-Toggle(Boss.Page, "Aimbot ล็อกบอสปืน", "ตอนสู้บอสปืน ล็อกกล้องใส่บอสและหันตัวให้ตรง แล้วกดตีรัว", true, function(v) Settings.BossAimbot = v end, "boss_aimbot")
-NumberBox(Boss.Page, "ระยะยืนยิง (เมตร)", "วิ่งเข้าไปใกล้บอสปืนเท่านี้แล้วหยุดยิง", 14, 4, 40, function(n) Settings.BossGunDist = n end, "boss_gundist")
-
-
-
-Toggle(Boss.Page, "ออโต้นอน (ผีเกิด = ขึ้นห้างไปนอน ไม่ตีผี)", "ผีเกิดเมื่อไหร่ ไม่ไปตีผี แต่เดินไปปีนบันได TP_Ladder จนถึง TP_Frame แล้วเดินไป HP_Bedding แล้วกดปุ่มโต้ตอบแบบกดค้างให้  ผีหมดแล้วกลับไปออโต้บอสตามปกติ  (ผีไม่เกิด = ไม่ปีนห้าง)", false, function(v) Settings.AutoSleep = v end, "boss_sleep")
-NumberBox(Boss.Page, "นอนจนถึงคืนที่", "ถึงคืนนี้แล้วเลิกนอน กลับไปตีผี / ตีบอสตามปกติ  (อ่านคืนจากข้อความ DAY บนจอ  ตั้ง 5 = คืนที่ 1-4 นอน  พอเป็นคืนที่ 5 ไม่นอนแล้ว)", 5, 1, 999, function(v) Settings.SleepUntilDay = v end, "boss_sleep_until")
-Toggle(Boss.Page, "ตีโจร Forest Bandit ด้วย (ทุกโหมดออโต้)", "เจอโจรป่า (ชื่อมีคำว่า bandit) ให้ทิ้งงานไปตีด้วยดาบผี ตีเสร็จกลับมาทำต่อ  ใช้กับทุกโหมดออโต้ (สัตว์/หิน/ผี/ขุดสมบัติ ฯลฯ)  ออโต้บอสลำดับ: บอส > โจร > ผี > สัตว์", true, function(v) Settings.BossBandit = v end, "boss_bandit")
 Toggle(Boss.Page, "ลงจากห้างด้วยการปีนบันได", "อยู่บนห้างแล้วออโต้จะไปที่อื่น = เดินไปที่ปุ่ม Climb down ของ LadderClimb (ระวังตกขอบ) กดค้างปุ่มโต้ตอบ แล้วไต่ลง  (ไม่เจอปุ่ม/ลงไม่สำเร็จนานเกิน 35 วิ = เดินลงแบบเดิม)", true, function(v) Settings.LadderDown = v end, "ladder_down")
-Section(Boss.Page, "ทดสอบปีนบันได")
-Toggle(Boss.Page, "สลับด้านปีนบันได", "ถ้าทดสอบแล้วยังปีนผิดฝั่ง (ลูกบอลเขียวอยู่ผิดด้าน) ให้เปิดอันนี้เพื่อสลับไปอีกฝั่ง", false, function(v) Boss.ladderFlip = v end, "ladder_flip")
-Button(Boss.Page, "แสดงจุดยืนปีน (เขียว = ที่จะไปปีน / แดง = อีกฝั่ง)", function() Boss.ladderMarker() end)
-Button(Boss.Page, "ทดสอบปีนบันไดขึ้น (ยืนที่พื้นก่อน)", function() Boss.ladderTestStart("up") end)
-Button(Boss.Page, "ทดสอบปีนบันไดลง (ต้องยืนบนห้างก่อน)", function() Boss.ladderTestStart("down") end)
-Button(Boss.Page, "หยุดทดสอบ", function() Boss.ltFinish("หยุดทดสอบแล้ว") end)
-Boss.ladderInfo = InfoBox(Boss.Page, 120, "กดปุ่มทดสอบ แล้วดูผลที่นี่")
-Section(Boss.Page, "ปุ่ม attack (ตอนยิงปืน)")
+Section(Boss.Page, "ปุ่ม attack")
 Toggle(Boss.Page, "แตะจริงเสริม (ปกติปิด)", "ปกติสคริปต์สั่งกดปุ่ม attack ตรง ๆ ไม่แตะจอเรา  เปิดเฉพาะถ้ากดตรง ๆ ไม่ติด (จะแตะจอจริงที่ตำแหน่งปุ่ม อาจรบกวนนิ้ว)", false, function(v) Settings.SkillTouch = v end, "skill_touch")
 Toggle(Boss.Page, "กดปุ่ม attack ตอนยิง / ตี", "เปิด = ตอนถึงเป้าหมายแล้ว กดปุ่ม attack (MobileControls.attack) ย้ำ ๆ ทั้งตอนยิงปืนและตอนตีดาบ  แตะสั้น ๆ ไม่กดค้าง", true, function(v) Settings.AttackBtn = v end, "attack_btn")
 NumberBox(Boss.Page, "ความเร็วกด attack (วินาที/ครั้ง)", "ยิ่งน้อยยิ่งรัว เช่น 0.05 = 20 ครั้ง/วินาที  0.1 = 10 ครั้ง/วินาที  (ต่ำสุด 0.02)", 0.1, 0.02, 2, function(n) Settings.AttackInterval = n end, "attack_interval")
 Button(Boss.Page, "ทดสอบกดปุ่ม attack (1 ครั้ง)", function() Boss.testSkills() end)
 Button(Boss.Page, "ปล่อยปุ่ม attack ที่ค้าง", function() Boss.releaseAttack() end)
 Boss.testInfo = InfoBox(Boss.Page, 110, "กดปุ่มทดสอบ แล้วดูผลที่นี่")
-
-Section(Boss.Page, "ตีบอสรัว")
-Toggle(Boss.Page, "ตีบอสรัวตลอด (ไม่ต้องติด)", "เปิด = ตอนมีบอสเป็นเป้าหมาย กดตี/ฟาดรัวตลอด ไม่รอถึงระยะ  Preta สูงมาก ห่างหรืออยู่ใต้ขาก็ตี (นับระยะแนวราบ hitbox ใหญ่ตีตรงขาได้)", true, function(v) Settings.BossSpam = v end, "boss_spam")
 
 Section(Boss.Page, "ออโต้สกิลดาบ (ปุ่ม skill / skillc / skillx)")
 InfoBox(Boss.Page, 96, "กดปุ่มสกิลบนจอแบบเดียวกับปุ่มตี (ทีละปุ่ม วนเรียง ไม่กดพร้อมกัน) ตอนถือดาบและอยู่ใกล้บอส (ใต้ Preta หรือห่างนิดก็กด)  เลือกได้ว่าจะออโต้สกิลไหน  ปุ่มที่เปิดไว้จะมีกรอบแดงขึ้นที่ปุ่ม")
@@ -7527,12 +7571,27 @@ end)
 -- v39: ตีรัวตลอดตอนเปิดออโต้ (โค้ดจาก Cobalt ที่ผู้ใช้ให้มา)
 task.spawn(function()
     while Running do
-        if Lobby.Mode() ~= nil then
-            local hit = getRemote("Systems", "Combat", "Remotes", "SwordHit")
-            if hit then pcall(function() hit:FireServer(5, {}) end) end
-            local swing = getRemote("Systems", "Combat", "Remotes", "SwordSwing")
-            if swing then pcall(function() swing:FireServer(5) end) end
-        end
+        local ok, err = pcall(function()
+            local mode = Lobby.Mode()
+            local inBox = mode == nil and not Lobby.Is() and Auto.InBox()
+            if inBox then
+                local hum, tool = getHumanoid(), GearAPI.wantedTool(true)
+                local held = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Tool")
+                local healing = held and held.Name:lower():find("bandage", 1, true)
+                if hum and hum.Health > 0 and tool and not healing then
+                    if tool.Parent ~= LocalPlayer.Character then pcall(function() hum:EquipTool(tool) end) end
+                    pcall(function() tool:Activate() end)
+                    if Settings.AttackBtn ~= false then pcall(Boss.pressAttack) end
+                end
+            end
+            if mode ~= nil or inBox then
+                local hit = getRemote("Systems", "Combat", "Remotes", "SwordHit")
+                if hit then pcall(function() hit:FireServer(5, {}) end) end
+                local swing = getRemote("Systems", "Combat", "Remotes", "SwordSwing")
+                if swing then pcall(function() swing:FireServer(5) end) end
+            end
+        end)
+        if not ok then warn("[JetHub] attack loop: " .. tostring(err)) end
         task.wait(0.1)
     end
 end)
@@ -7589,6 +7648,10 @@ end
 do  -- ===== Hitbox (beta) : เฉพาะมอนสเตอร์/สัตว์ ไม่รวมผู้เล่น =====
     local page = createTab("Hitbox β", 9)
     local on, show, size, picked = false, true, 12, {}
+    if type(Config.hb_picked) == "table" then
+        for name, v in pairs(Config.hb_picked) do if v then picked[name] = true end end
+    end
+    local function remember() Config.hb_picked = picked saveConfig() end
     local saved = {}   -- part -> ค่าเดิม
     local function restore(part)
         local o = saved[part]
@@ -7608,9 +7671,15 @@ do  -- ===== Hitbox (beta) : เฉพาะมอนสเตอร์/สั�
                 if part then table.insert(out, { m = m, h = h, part = part }) end
             end
         end
+        for _, m in ipairs(Boss.allBosses()) do   -- บอสที่ไม่มี Humanoid
+            local part = m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart
+            if part and not m:FindFirstChildOfClass("Humanoid") then
+                table.insert(out, { m = m, h = { Health = healthOf(m) or 0 }, part = part })
+            end
+        end
         return out
     end
-    InfoBox(page, 44, "ทดลอง: ถ้าเซิร์ฟเวอร์เช็กระยะตีเอง การขยายฝั่งเราอาจไม่มีผล")
+    InfoBox(page, 44, "บอสที่ติ๊กไว้ในหน้า Auto จะถูกขยายให้อัตโนมัติ\nทดลอง: ถ้าเซิร์ฟเวอร์เช็กระยะตีเอง การขยายฝั่งเราอาจไม่มีผล")
     Toggle(page, "ขยาย Hitbox", "ใช้กับชื่อที่เลือกด้านล่าง", false, function(v) on = v end, "hb_on")
     Toggle(page, "โชว์กรอบใส", "เปิด/ปิดการมองเห็น hitbox", true, function(v) show = v end, "hb_show")
     NumberBox(page, "ขนาด Hitbox", "2 - 60", 12, 2, 60, function(n) size = n end, "hb_size")
@@ -7637,21 +7706,31 @@ do  -- ===== Hitbox (beta) : เฉพาะมอนสเตอร์/สั�
                 b.Text = string.format("%s%s  |  เลือด %d  |  %d ตัว", picked[name] and "✓ " or "", name, math.floor(e.hp), e.n)
             end
             paint()
-            connect(b.MouseButton1Click, function() picked[name] = (not picked[name]) or nil paint() end)
+            connect(b.MouseButton1Click, function() picked[name] = (not picked[name]) or nil paint() remember() end)
         end
         listFrame.Size = UDim2.new(1, 0, 0, math.max(1, #names * 32))
     end
+    connect(RunService.Heartbeat, function()   -- เกมรีเซ็ตขนาด = ขยายกลับทันที
+        if not on then return end
+        for p in pairs(saved) do
+            if p.Parent and p.Size.X ~= size then p.Size = Vector3.new(size, size, size) end
+            if p.CanCollide then p.CanCollide = false end
+        end
+    end)
     Button(page, "รีเฟรชรายชื่อ", function() refresh() end)
-    Button(page, "ยกเลิกที่เลือกทั้งหมด", function() picked = {} refresh() end)
+    Button(page, "ยกเลิกที่เลือกทั้งหมด", function() picked = {} remember() refresh() end)
     local anchor = Section(page, "เลือกเป้าหมาย")
     listFrame = new("Frame", { Parent = anchor.Parent, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 1), LayoutOrder = anchor.LayoutOrder })
     refresh()
     task.spawn(function()
         while Running do
             local keep = {}
+            table.clear(Auto.Boxed)
             if on then
                 for _, t in ipairs(targets()) do
-                    if picked[t.m.Name] then
+                    local bk = Boss.bossSet[t.m]
+                    if picked[t.m.Name] or (bk and Settings.Hunt[bk]) then
+                        Auto.Boxed[t.m] = t.part
                         local p = t.part
                         keep[p] = true
                         local o = saved[p]
@@ -7673,9 +7752,51 @@ do  -- ===== Hitbox (beta) : เฉพาะมอนสเตอร์/สั�
             for p in pairs(saved) do
                 if not keep[p] then restore(p) end
             end
-            task.wait(0.4)
+            task.wait(0.15)
         end
         for p in pairs(saved) do restore(p) end
+    end)
+end
+
+do  -- ===== ESP บอส =====
+    Section(EspPage, "ESP บอส")
+    Toggle(EspPage, "มองบอส", "กระหัง / กระสือ / สมิง / เปรต / ปอบแก่ / นาเดีย", true, function(v) Settings.BossEsp = v end, "esp_hunt")
+    local marks = {}
+    local function drop(m)
+        local k = marks[m]
+        if k then
+            pcall(function() k.hl:Destroy() k.bb:Destroy() end)
+            marks[m] = nil
+        end
+    end
+    task.spawn(function()
+        while Running do
+            local keep = {}
+            if Settings.BossEsp and not Lobby.Is() then
+                local root = getRoot()
+                for _, m in ipairs(Boss.allBosses()) do
+                    keep[m] = true
+                    local k = marks[m]
+                    if not k then
+                        local hl = new("Highlight", { Parent = m, Adornee = m, FillColor = C.accent, FillTransparency = 0.6, OutlineColor = C.white })
+                        local bb = new("BillboardGui", { Parent = m, Adornee = m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true),
+                            Size = UDim2.fromOffset(180, 34), StudsOffset = Vector3.new(0, 5, 0), AlwaysOnTop = true })
+                        local tx = new("TextLabel", { Parent = bb, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Font = FONT_BOLD,
+                            TextSize = 13, TextColor3 = C.white, TextStrokeTransparency = 0 })
+                        k = { hl = hl, bb = bb, tx = tx }
+                        marks[m] = k
+                    end
+                    local p = posOf(m)
+                    k.tx.Text = string.format("%s\n%d เมตร  เลือด %d", Boss.NAME[Boss.bossSet[m]] or m.Name,
+                        (root and p) and math.floor((p - root.Position).Magnitude) or 0, math.floor(healthOf(m) or 0))
+                end
+            end
+            for m in pairs(marks) do
+                if not keep[m] then drop(m) end
+            end
+            task.wait(0.4)
+        end
+        for m in pairs(marks) do drop(m) end
     end)
 end
 
