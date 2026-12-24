@@ -8,6 +8,7 @@
 
     กด RightShift หรือปุ่ม "J" เพื่อ ซ่อน/แสดง เมนู
 
+    v42: เอาแท็บสกิลออก / เลือกบอสแบบตาราง
     v41: ลบออโต้บอสเก่า / จำชื่อ hitbox / ตีตอนเข้ากรอบเสถียรขึ้น
     v40: ออโต้ตีบอส (เลือกตัว) / ESP บอส / ตีจากขอบ hitbox
     v39: UI ธีมแดงปรับสีได้ / แท็บด้านบน / กรอบผู้เล่น / ปุ่ม J ลากได้ / Hitbox (beta) / เลือกอาวุธง่าย / ตัดฟังก์ชันที่ไม่ใช้
@@ -6587,12 +6588,11 @@ Loader.Step("สร้างเมนู", 0.92)
 
 local EspPage      = createTab("ESP", 1)
 local AutoPage     = createTab("Auto", 2)
-Boss.Page = createTab("สกิล", 3)
-local PlayerPage   = createTab("Player", 4)
-local SettingsPage = createTab("ตั้งค่า", 5)
-local OpPage       = createTab("กันกระเด็น", 6)
-local AimPage      = createTab("Aimbot", 7)
-Boss.HealPage = createTab("Heal", 8)
+local PlayerPage   = createTab("Player", 3)
+local SettingsPage = createTab("ตั้งค่า", 4)
+local OpPage       = createTab("กันกระเด็น", 5)
+local AimPage      = createTab("Aimbot", 6)
+Boss.HealPage = createTab("Heal", 7)
 
 -- ===================== ESP =====================
 Section(EspPage, "ESP หลัก")
@@ -6776,8 +6776,37 @@ Section(AutoPage, "ตีบอสอัตโนมัติ")
 Toggle(AutoPage, "ออโต้ตีบอส", "บอสเกิด = ถืออาวุธไล่ตี  ไม่มีบอส = เดินเล่น/ทำอย่างอื่นได้ปกติ", false, function(v)
     Settings.HuntBoss = v
 end, "hunt_boss")
-for _, b in ipairs(Boss.LIST) do
-    Toggle(AutoPage, "  " .. b[2], "", true, function(v) Settings.Hunt[b[1]] = v end, "hunt_" .. b[1])
+do  -- เลือกบอส: ตาราง 3 ช่อง แตะเพื่อเลือก/ยกเลิก
+    local grid = new("Frame", { Parent = AutoPage, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 108) })
+    local paints = {}
+    local function set(key, v)
+        Settings.Hunt[key] = v
+        Config["hunt_" .. key] = v
+        saveConfig()
+        paints[key]()
+    end
+    local function cell(x, y, w, text)
+        return new("TextButton", { Parent = grid, Position = UDim2.new(x, 3, 0, y), Size = UDim2.new(w, -6, 0, 32),
+            BackgroundColor3 = C.card, Text = text, Font = FONT_BOLD, TextSize = 13, TextColor3 = C.text,
+            AutoButtonColor = false, BorderSizePixel = 0 }, { corner(8) })
+    end
+    for i, b in ipairs(Boss.LIST) do
+        local key = b[1]
+        if type(Config["hunt_" .. key]) == "boolean" then Settings.Hunt[key] = Config["hunt_" .. key] end
+        local btn = cell(((i - 1) % 3) / 3, math.floor((i - 1) / 3) * 36, 1 / 3, b[2])
+        paints[key] = function()
+            local on = Settings.Hunt[key]
+            btn.BackgroundColor3 = on and C.accent or C.card
+            btn.Text = (on and "✓ " or "") .. b[2]
+        end
+        paints[key]()
+        connect(btn.MouseButton1Click, function() set(key, not Settings.Hunt[key]) end)
+    end
+    for i, o in ipairs({ { "เลือกทั้งหมด", true }, { "ไม่เลือกเลย", false } }) do
+        connect(cell((i - 1) / 2, 74, 1 / 2, o[1]).MouseButton1Click, function()
+            for _, b in ipairs(Boss.LIST) do set(b[1], o[2]) end
+        end)
+    end
 end
 
 Section(AutoPage, "โจรป่า")
@@ -6799,7 +6828,7 @@ end, "kill_monk")
 
 -- ===================== JET (เห็นเฉพาะชื่อ CheckAfkBy_jet) =====================
 if LocalPlayer.Name == "CheckAfkBy_jet" then
-    local page = createTab("jet", 10)
+    local page = createTab("jet", 9)
     local FARM = { { "ghost", "ฟาร์มผี" }, { "treasure", "ฟาร์มสมบัติ" }, { "boulder", "ฟาร์มหิน" } }
     local function toggle(text, desc, field, key)
         Toggle(page, text, desc, Settings[field], function(v) Settings[field] = v end, key)
@@ -6901,41 +6930,6 @@ end)
 ----------------------------------------------------------------------
 -- หน้า Boss: ออโต้บอส
 ----------------------------------------------------------------------
-Toggle(Boss.Page, "ลงจากห้างด้วยการปีนบันได", "อยู่บนห้างแล้วออโต้จะไปที่อื่น = เดินไปที่ปุ่ม Climb down ของ LadderClimb (ระวังตกขอบ) กดค้างปุ่มโต้ตอบ แล้วไต่ลง  (ไม่เจอปุ่ม/ลงไม่สำเร็จนานเกิน 35 วิ = เดินลงแบบเดิม)", true, function(v) Settings.LadderDown = v end, "ladder_down")
-Section(Boss.Page, "ปุ่ม attack")
-Toggle(Boss.Page, "แตะจริงเสริม (ปกติปิด)", "ปกติสคริปต์สั่งกดปุ่ม attack ตรง ๆ ไม่แตะจอเรา  เปิดเฉพาะถ้ากดตรง ๆ ไม่ติด (จะแตะจอจริงที่ตำแหน่งปุ่ม อาจรบกวนนิ้ว)", false, function(v) Settings.SkillTouch = v end, "skill_touch")
-Toggle(Boss.Page, "กดปุ่ม attack ตอนยิง / ตี", "เปิด = ตอนถึงเป้าหมายแล้ว กดปุ่ม attack (MobileControls.attack) ย้ำ ๆ ทั้งตอนยิงปืนและตอนตีดาบ  แตะสั้น ๆ ไม่กดค้าง", true, function(v) Settings.AttackBtn = v end, "attack_btn")
-NumberBox(Boss.Page, "ความเร็วกด attack (วินาที/ครั้ง)", "ยิ่งน้อยยิ่งรัว เช่น 0.05 = 20 ครั้ง/วินาที  0.1 = 10 ครั้ง/วินาที  (ต่ำสุด 0.02)", 0.1, 0.02, 2, function(n) Settings.AttackInterval = n end, "attack_interval")
-Button(Boss.Page, "ทดสอบกดปุ่ม attack (1 ครั้ง)", function() Boss.testSkills() end)
-Button(Boss.Page, "ปล่อยปุ่ม attack ที่ค้าง", function() Boss.releaseAttack() end)
-Boss.testInfo = InfoBox(Boss.Page, 110, "กดปุ่มทดสอบ แล้วดูผลที่นี่")
-
-Section(Boss.Page, "ออโต้สกิลดาบ (ปุ่ม skill / skillc / skillx)")
-InfoBox(Boss.Page, 96, "กดปุ่มสกิลบนจอแบบเดียวกับปุ่มตี (ทีละปุ่ม วนเรียง ไม่กดพร้อมกัน) ตอนถือดาบและอยู่ใกล้บอส (ใต้ Preta หรือห่างนิดก็กด)  เลือกได้ว่าจะออโต้สกิลไหน  ปุ่มที่เปิดไว้จะมีกรอบแดงขึ้นที่ปุ่ม")
-Toggle(Boss.Page, "ออโต้สกิลดาบ", "เปิดระบบกดสกิลตอนถือดาบ + ใกล้บอส", false, function(v) Settings.SkillOn = v end, "skill_on")
-Toggle(Boss.Page, "  สกิล skillx", "ปุ่ม skillx", true, function(v) Settings.Skills.skillx = v end, "skill_x")
-Toggle(Boss.Page, "  สกิล skillc", "ปุ่ม skillc", true, function(v) Settings.Skills.skillc = v end, "skill_c")
-Toggle(Boss.Page, "  สกิล skill (V)", "ปุ่ม skill (ชื่อจริงของปุ่ม V)", true, function(v) Settings.Skills.skillv = v end, "skill_v")
-Toggle(Boss.Page, "โชว์กรอบแดงที่ปุ่ม (ดาบ)", "ขึ้นกรอบแดงที่ปุ่มสกิลที่เปิดออโต้ไว้", true, function(v) Settings.SkillShowFrame = v end, "skill_frame")
-Toggle(Boss.Page, "กดสกิลดาบตอนใกล้ผีด้วย", "ปกติกดเฉพาะใกล้บอส  เปิดอันนี้ = ใกล้ผี (25 เมตร) ก็กดสกิล", false, function(v) Settings.SkillGhost = v end, "skill_ghost")
-NumberBox(Boss.Page, "ระยะเริ่มกดสกิลดาบ (เมตร)", "ห่างบอสไม่เกินเท่านี้ (แนวราบ) ก็กดสกิลเลย", 40, 5, 150, function(n) Settings.SkillRange = n end, "skill_range")
-NumberBox(Boss.Page, "กดสกิลห่างกัน (วินาที)", "กดทีละปุ่ม รอเท่านี้ค่อยกดปุ่มถัดไป (ต่ำสุด 0.1)", 0.35, 0.1, 5, function(n) Settings.SkillGap = n end, "skill_gap")
-Button(Boss.Page, "ทดสอบกดสกิลทีละปุ่ม", function() Boss.testSkillSeq() end)
-
-Section(Boss.Page, "ออโต้สกิลปืน (ปุ่มเดียวกัน แยกตั้งค่า)")
-InfoBox(Boss.Page, 96, "ทำงานตอนถือปืน + ผี/บอสอยู่ใกล้  กดสกิลทีละปุ่ม + กดตีรัว  ถ้าผีลอย/บินได้ = ล็อก Aimbot ใส่ผีเลย  (ผีลอยตอนออโต้ฆ่าผี สคริปต์จะสลับถือปืนให้เอง ถ้าเลือกปืนไว้ใน ตั้งค่า > อาวุธ)")
-Toggle(Boss.Page, "ออโต้สกิลปืน", "เปิดระบบกดสกิล + ตีรัว ตอนถือปืนใกล้ผี", false, function(v) Settings.GunSkillOn = v end, "gunskill_on")
-Toggle(Boss.Page, "  ปืน: สกิล skillx", "ปุ่ม skillx", true, function(v) Settings.GunSkills.skillx = v end, "gunskill_x")
-Toggle(Boss.Page, "  ปืน: สกิล skillc", "ปุ่ม skillc", true, function(v) Settings.GunSkills.skillc = v end, "gunskill_c")
-Toggle(Boss.Page, "  ปืน: สกิล skill (V)", "ปุ่ม skill", true, function(v) Settings.GunSkills.skillv = v end, "gunskill_v")
-Toggle(Boss.Page, "โชว์กรอบแดงที่ปุ่ม (ปืน)", "ขึ้นกรอบแดงที่ปุ่มสกิลที่เปิดออโต้สกิลปืนไว้", true, function(v) Settings.GunSkillFrame = v end, "gunskill_frame")
-Toggle(Boss.Page, "ผีลอย/บิน = ล็อก Aimbot", "เป้าอยู่สูงกว่าเราเกินค่าที่ตั้ง → ล็อกกล้อง+หันตัวใส่ แล้วกดสกิล/ตีรัว", true, function(v) Settings.GunAim = v end, "gunskill_aim")
-Toggle(Boss.Page, "ล็อก Aimbot ตลอด (ผีที่ไม่ลอยด้วย)", "เปิด = ล็อกใส่ผีทุกตัวที่อยู่ใกล้ตอนถือปืน", false, function(v) Settings.GunAimAlways = v end, "gunskill_aimall")
-Toggle(Boss.Page, "ผีลอย = สลับถือปืนยิงเอง (ออโต้ฆ่าผี)", "ตอนออโต้ฆ่าผี ถ้าผีลอยสูง จะถือปืนแทนดาบ", true, function(v) Settings.GunFlying = v end, "gun_flying")
-NumberBox(Boss.Page, "ระยะกดสกิลปืน (เมตร)", "ผี/บอสอยู่ใกล้ไม่เกินเท่านี้ (แนวราบ) ก็กดเลย", 60, 10, 200, function(n) Settings.GunSkillRange = n end, "gunskill_range")
-NumberBox(Boss.Page, "นับว่า \"ลอย\" เมื่อสูงกว่าเรา (เมตร)", "เป้าสูงกว่าเราเกินค่านี้ = ลอย/บิน", 6, 2, 60, function(n) Settings.GunFlyHeight = n end, "gun_flyheight")
-
--- ===================== PLAYER =====================
 Section(PlayerPage, "ความเร็ว")
 Toggle(PlayerPage, "Speed", "ปิดแล้วความเร็วกลับเป็นค่าเดิม", false, function(v) Speed.On = v end, "speed_on")
 NumberBox(PlayerPage, "ความเร็ววิ่ง", "พิมพ์ตัวเลข (แนะนำ 40)", 40, 1, 500, function(n)
@@ -7646,7 +7640,7 @@ do  -- ===== สีธีม =====
 end
 
 do  -- ===== Hitbox (beta) : เฉพาะมอนสเตอร์/สัตว์ ไม่รวมผู้เล่น =====
-    local page = createTab("Hitbox β", 9)
+    local page = createTab("Hitbox β", 8)
     local on, show, size, picked = false, true, 12, {}
     if type(Config.hb_picked) == "table" then
         for name, v in pairs(Config.hb_picked) do if v then picked[name] = true end end
